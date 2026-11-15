@@ -6,7 +6,9 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import fi.libre3ping.llu.LluSessionStore
+import fi.libre3ping.llu.Reading
 import java.security.KeyStore
+import java.time.Instant
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -46,6 +48,14 @@ class CredentialStore(context: Context) : LluSessionStore {
         get() = read(KEY_BASE_URL)
         set(value) = write(KEY_BASE_URL, value)
 
+    /**
+     * Uusin lukema widgetiä varten, salattuna kuten tunnukset. Tallessa vain
+     * yksi lukema ja vain niin kauan kuin widget on näytöllä.
+     */
+    var lastReading: Reading?
+        get() = read(KEY_LAST_READING)?.let(::decodeReading)
+        set(value) = write(KEY_LAST_READING, value?.let(::encodeReading))
+
     val hasCredentials: Boolean
         get() = !email.isNullOrEmpty() && !password.isNullOrEmpty()
 
@@ -61,6 +71,17 @@ class CredentialStore(context: Context) : LluSessionStore {
         token = null
         accountIdHash = null
         baseUrl = null
+    }
+
+    private fun encodeReading(r: Reading): String =
+        "${r.mmol};${r.trendArrow ?: ""};${r.measuredAt.toEpochMilli()}"
+
+    private fun decodeReading(s: String): Reading? {
+        val parts = s.split(';')
+        if (parts.size != 3) return null
+        val mmol = parts[0].toDoubleOrNull() ?: return null
+        val measured = parts[2].toLongOrNull() ?: return null
+        return Reading(mmol, parts[1].toIntOrNull(), Instant.ofEpochMilli(measured))
     }
 
     private fun read(key: String): String? {
@@ -121,5 +142,6 @@ class CredentialStore(context: Context) : LluSessionStore {
         const val KEY_TOKEN = "token"
         const val KEY_ACCOUNT_ID = "account_id"
         const val KEY_BASE_URL = "base_url"
+        const val KEY_LAST_READING = "last_reading"
     }
 }

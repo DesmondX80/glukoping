@@ -10,12 +10,14 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import fi.libre3ping.llu.LluException
+import fi.libre3ping.llu.Reading
 import java.time.Instant
 import java.time.ZoneId
 
 /**
- * Hakee lukeman LluClientilla ja välittää tuloksen Notifierille. Jokainen
- * ilmoitusaika (:00 ja :30) tuottaa arvon, vanhentuneen lukeman tai virheilmoituksen.
+ * Hakee lukeman LluClientilla ja välittää tuloksen Notifierille, tai
+ * GlucoseWidgetille, jos widget on näytöllä. Jokainen ilmoitusaika (:00 ja :30)
+ * tuottaa arvon, vanhentuneen lukeman tai virheilmoituksen.
  *
  * Työllä ei ole NetworkType.CONNECTED -rajoitetta, vaikka speksi sitä
  * ehdotti: rajoitteella työ ei käynnistyisi lainkaan ilman verkkoa, eikä
@@ -33,8 +35,16 @@ class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             return Result.success()
         }
 
+        // Widgetin ollessa näytöllä ilmoituksia ei näytetä; tulos menee widgetiin.
+        val widget = GlucoseWidget.isActive(applicationContext)
+        fun showReading(reading: Reading, now: Instant) =
+            if (widget) GlucoseWidget.showReading(applicationContext, reading) else notifier.showReading(reading, now)
+        fun showError(reason: String) =
+            if (widget) GlucoseWidget.showError(applicationContext, reason) else notifier.showError(reason)
+
         val settings = app.settings
-        if (settings.quietEnabled &&
+        // Hiljainen aika koskee ilmoituksia. Widget päivittyy silloinkin, koska se ei häiritse.
+        if (!widget && settings.quietEnabled &&
             settings.quietHours.contains(scheduledAt.atZone(ZoneId.systemDefault()).toLocalTime())
         ) {
             return finish("Hiljainen aika, ei haettu")
@@ -43,13 +53,13 @@ class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         val email = app.credentials.email
         val password = app.credentials.password
         if (email.isNullOrEmpty() || password.isNullOrEmpty()) {
-            notifier.showError("Tunnukset puuttuvat, syötä ne asetuksista")
+            showError("Tunnukset puuttuvat, syötä ne asetuksista")
             return finish("Tunnukset puuttuvat")
         }
 
         app.settings.blockReason?.let { reason ->
             // Ei uusia kirjautumisyrityksiä (tilin lukitus), mutta tunti ei ohitu hiljaa.
-            notifier.showError(reason)
+            showError(reason)
             return finish("$reason (ei yritetty)")
         }
 
@@ -57,7 +67,7 @@ class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         return when (val result = fetch.run(deadline = scheduledAt.plus(HourlyFetch.GRACE))) {
             is FetchResult.Success -> {
                 val now = Instant.now()
-                notifier.showReading(result.reading, now)
+                showReading(result.reading, now)
                 finish(if (NotificationText.isFresh(result.reading, now)) "Onnistui" else "Lukema vanha")
             }
             is FetchResult.Failure -> {
@@ -66,7 +76,7 @@ class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
                     // Vain rakenne: avaimet ja tyypit, ei arvoja.
                     Log.w(TAG, "Vastauksen rakenne: ${it.structure}")
                 }
-                notifier.showError(result.reason)
+                showError(result.reason)
                 finish(result.reason)
             }
         }

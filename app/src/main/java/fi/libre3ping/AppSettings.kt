@@ -57,6 +57,11 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean("show_on_lock_screen", true)
         set(value) = prefs.edit().putBoolean("show_on_lock_screen", value).apply()
 
+    /** Widgetin viimeisimmän haun virhe (sanallinen syy), null jos onnistui. */
+    var widgetError: String?
+        get() = prefs.getString("widget_error", null)
+        set(value) = prefs.edit().putString("widget_error", value).apply()
+
     fun recordFetch(atMillis: Long, result: String) {
         prefs.edit().putLong("last_fetch_at", atMillis).putString("last_result", result).apply()
     }
