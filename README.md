@@ -1,6 +1,6 @@
 # Libre3 Ping
 
-Android-sovellus, joka näyttää puolen tunnin välein (:00 ja :30) ilmoituksen tuoreimmasta
+Android-sovellus, joka näyttää valitun välin mukaan (oletus 30 min: :00 ja :30) ilmoituksen tuoreimmasta
 Libre 3 -glukoosiarvosta (mmol/l), trendinuolesta ja lukeman iästä. Arvo
 luetaan LibreLinkUp-pilvestä, joten virallinen Libre 3 -sovellus hoitaa
 edelleen sensorin ja hälytykset.
@@ -61,9 +61,12 @@ ole salainen.
    - **Akun optimoinnin ohitus**: suositeltava, koska osa valmistajista
      viivästyttää taustahälytyksiä. Vastaa **Salli**.
 4. Varmista, että **Tuntipingi** on päällä. Tilassa näkyy **Seuraava
-   hälytys** seuraavalle puolelle tai tasatunnille.
+   hälytys** seuraavalle ilmoitusajalle.
 
 Valinnaiset asetukset:
+
+- **Ilmoitusväli (min)**: kuinka usein lukema näytetään, oletus 30 (ks.
+  Ilmoitusväli).
 
 - **Näytä arvo lukitusnäytöllä**: kytke pois, jos arvo ei saa näkyä
   lukitusnäytöllä.
@@ -73,13 +76,30 @@ Valinnaiset asetukset:
 - Ääni ja värinä säädetään Androidin ilmoitusasetuksista kanavalle
   *Tuntilukema*.
 
+## Ilmoitusväli
+
+Kentässä **Ilmoitusväli (min)** valitaan, kuinka usein lukema haetaan ja
+näytetään: 1–1440 minuuttia, oletus 30. Ilmoitusajat lasketaan keskiyöstä,
+ja jokainen vuorokausi alkaa ilmoituksella klo 0.00. Esimerkiksi:
+
+| Väli | Ilmoitusajat |
+|---|---|
+| 30 min | :00 ja :30 |
+| 15 min | :00, :15, :30, :45 |
+| 45 min | 0.00, 0.45, 1.30, … 23.15, sitten taas 0.00 |
+
+Lyhyt väli tarkoittaa enemmän LibreLinkUp-kutsuja ja akunkulutusta. Jos
+pyyntöjä on liikaa, rajapinta voi vastata "Liikaa pyyntöjä". Lepotilassa
+(Doze) Android voi lisäksi viivästyttää hyvin tiheitä hälytyksiä, joten
+akun optimoinnin ohitus kannattaa myöntää.
+
 ## Widget
 
 Lisää widget sovelluksen kohdasta **Widget → Lisää widget** tai kotinäytön
 widget-valikosta. Kun widget on näytöllä:
 
 - Ilmoituksia ei näytetä. Lukema ja myös virheet näkyvät widgetissä.
-- Widget päivittyy samoina aikoina kuin ilmoitukset (:00 ja :30), heti
+- Widget päivittyy samoina aikoina kuin ilmoitukset (ks. Ilmoitusväli), heti
   lisättäessä ja kun painat **Testaa yhteys**. Hiljainen aika ei koske
   widgetiä.
 - Kun lukema on 10 minuuttia vanha, arvo himmenee, trendinuoli poistuu ja
@@ -97,14 +117,14 @@ Kun widget poistetaan, ilmoitukset palaavat seuraavasta ilmoitusajasta.
 | Vanha lukema (10 min tai yli) | `Ei tuoretta lukemaa` | `Viimeisin 6,4 mmol/l klo 13.42` |
 | Haku epäonnistui | `Verensokerin haku epäonnistui` | Lyhyt syy |
 
-Jokainen ilmoitusaika (:00 ja :30) tuottaa ilmoituksen (paitsi hiljaisena aikana). Vanhaa
+Jokainen ilmoitusaika tuottaa ilmoituksen (paitsi hiljaisena aikana). Vanhaa
 arvoa ei koskaan näytetä tuoreena.
 
 ## Vianetsintä
 
 | Ilmoitus / tila | Mitä tehdä |
 |---|---|
-| Ei verkkoyhteyttä | Sovellus yrittää uudelleen 10 min ilmoitusajan jälkeen. Tarkista verkko. |
+| Ei verkkoyhteyttä | Sovellus yrittää uudelleen 10 min ilmoitusajan jälkeen (lyhyemmällä ilmoitusvälillä välin loppuun asti). Tarkista verkko. |
 | Väärä sähköposti tai salasana | Korjaa tunnukset ja paina **Testaa yhteys**. Sovellus ei yritä itse uudelleen, jottei tili lukitu. |
 | Avaa LibreLinkUp ja hyväksy ehdot | Avaa LibreLinkUp, hyväksy ehdot ja aja **Testaa yhteys**. |
 | API-versio vanhentunut | Nosta API-versiota lisäasetuksista. |
@@ -115,7 +135,7 @@ arvoa ei koskaan näytetä tuoreena.
 Tarkistukset adb:llä:
 
 ```
-# Sovelluksen seuraava hälytys (pitää olla seuraavalla :00 tai :30)
+# Sovelluksen seuraava hälytys (pitää olla seuraava ilmoitusaika)
 adb shell dumpsys alarm | grep -A3 fi.libre3ping
 
 # Doze-testi: pakota laite lepotilaan; ilmoituksen pitää silti tulla ajallaan
@@ -133,7 +153,7 @@ akkuasetuksista. Valmistajakohtaiset ohjeet: <https://dontkillmyapp.com>.
 
 ## Hyväksymisajo (24 h)
 
-- [ ] 24 tunnin ajossa (näyttö pois, ei laturissa) tulee 48 ilmoitusta, jokainen 60 s sisällä ilmoitusajasta (:00 tai :30)
+- [ ] 24 tunnin ajossa (näyttö pois, ei laturissa) oletusvälillä tulee 48 ilmoitusta, jokainen 60 s sisällä ilmoitusajasta (:00 tai :30)
 - [ ] Ilmoituksen arvo on sama kuin LibreLinkUp-sovelluksessa samalla minuutilla
 - [ ] Uudelleenkäynnistyksen jälkeen seuraava ilmoitus tulee avaamatta sovellusta
 - [ ] Lentotilassa tulee virheilmoitus, ei vanhaa arvoa
@@ -153,7 +173,7 @@ akkuasetuksista. Valmistajakohtaiset ohjeet: <https://dontkillmyapp.com>.
 |---|---|
 | `LluClient`, `LluParser` | LibreLinkUp-kutsut, otsakkeet, alueohjaus, jäsennys |
 | `CredentialStore` | Salatut tunnukset ja istunto |
-| `HourlyScheduler` | Seuraava ilmoitusaika (:00 tai :30) ja tarkka hälytys |
+| `HourlyScheduler` | Seuraava ilmoitusaika valitulla välillä ja tarkka hälytys |
 | `AlarmReceiver` | Ajastaa ensin seuraavan hälytyksen, sitten käynnistää haun |
 | `RescheduleReceiver` | Uudelleenajastus käynnistyksen, kellon tai aikavyöhykkeen muutoksen ja päivityksen jälkeen |
 | `FetchWorker`, `HourlyFetch` | Haku ja virhetaulukko |

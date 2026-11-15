@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Libre3 Ping on yhden käyttäjän sivuladattava Android-sovellus (Kotlin, Compose, minSdk 33). Se hakee tuoreimman Libre 3 -glukoosiarvon epävirallisesta LibreLinkUp-rajapinnasta ja näyttää sen ilmoituksena :00 ja :30. Sovellus ei tee hälytyksiä, ei tulkitse arvoa eikä tallenna historiaa. Käyttäjälle tarkoitetut ohjeet ovat README.md:ssä. Koodi, kommentit, käyttöliittymätekstit ja commit-viestit kirjoitetaan suomeksi.
+Libre3 Ping on yhden käyttäjän sivuladattava Android-sovellus (Kotlin, Compose, minSdk 33). Se hakee tuoreimman Libre 3 -glukoosiarvon epävirallisesta LibreLinkUp-rajapinnasta ja näyttää sen ilmoituksena käyttäjän valitsemin välein (`AppSettings.intervalMinutes`, 1–1440 min, oletus 30 = :00 ja :30). Sovellus ei tee hälytyksiä, ei tulkitse arvoa eikä tallenna historiaa. Käyttäjälle tarkoitetut ohjeet ovat README.md:ssä. Koodi, kommentit, käyttöliittymätekstit ja commit-viestit kirjoitetaan suomeksi.
 
 ## Pelisäännöt
 
@@ -28,10 +28,10 @@ Kaikki buildit allekirjoitetaan repoon tallennetulla debug-avaimella `app/debug.
 
 Ajastusketju (`fi.libre3ping`):
 
-1. `HourlyScheduler.schedule` laskee seuraavan ilmoitusajan (`nextSlot`, väli `INTERVAL` = 30 min tasatunnista laskien, kesäaika huomioiden). Se asettaa `setExactAndAllowWhileIdle`-hälytyksen, jonka extrana on ilmoitusaika (`EXTRA_SCHEDULED_AT`). Ketju on yksi kerrallaan uudelleen asetettava hälytys, ei toistuva hälytys.
+1. `HourlyScheduler.schedule` laskee seuraavan ilmoitusajan (`nextSlot`: paikallisesta keskiyöstä valitun välin välein aikajanalla, jokainen vuorokausi alkaa klo 0.00). Se asettaa `setExactAndAllowWhileIdle`-hälytyksen, jonka extrana on ilmoitusaika (`EXTRA_SCHEDULED_AT`). Ketju on yksi kerrallaan uudelleen asetettava hälytys, ei toistuva hälytys.
 2. `AlarmReceiver` ajastaa **ensin** seuraavan hälytyksen ja käynnistää vasta sitten haun, jotta ketju ei katkea, vaikka haku kaatuisi. `RescheduleReceiver` palauttaa ketjun käynnistyksen, kellonajan tai aikavyöhykkeen muutoksen ja päivityksen jälkeen.
 3. `FetchWorker` on expedited-tyyppinen, uniikki WorkManager-työ. Sillä ei ole tarkoituksella verkkorajoitetta, jotta lentotilassakin tulee virheilmoitus. Työ tarkistaa järjestyksessä hiljaisen ajan, tunnukset ja `blockReason`in ja ajaa sitten `HourlyFetch`in.
-4. `HourlyFetch` on puhdas ja testattava virhetaulukko. Verkko- ja 5xx-virheissä sekä 429:ssä yritetään uudelleen, kunnes ilmoitusajasta on kulunut `GRACE` (10 min). Väärät tunnukset ja `StepRequired` ovat *blocking*-virheitä: ne tallentuvat `AppSettings.blockReason`iin, eikä kirjautumista yritetä uudelleen ennen kuin käyttäjä ajaa yhteystestin. Näin tili ei lukitu.
+4. `HourlyFetch` on puhdas ja testattava virhetaulukko. Verkko- ja 5xx-virheissä sekä 429:ssä yritetään uudelleen, kunnes ilmoitusajasta on kulunut `graceFor(interval)` (10 min, tai väli jos se on lyhyempi). Väärät tunnukset ja `StepRequired` ovat *blocking*-virheitä: ne tallentuvat `AppSettings.blockReason`iin, eikä kirjautumista yritetä uudelleen ennen kuin käyttäjä ajaa yhteystestin. Näin tili ei lukitu.
 5. Jos `GlucoseWidget` on näytöllä (`isActive`), tulos ja myös virhe menevät widgetiin ilmoituksen sijaan, eikä hiljainen aika estä hakua. Widget tallentaa uusimman lukeman salattuna (`CredentialStore.lastReading`), poistaa sen `onDisabled`issa ja himmentää arvon epätarkalla hälytyksellä, kun lukema vanhenee.
 6. `Notifier` ja `NotificationText` muodostavat ilmoituksen. Lukema on tuore, jos se on alle 10 minuuttia vanha. Vanhaa arvoa ei koskaan näytetä tuoreena, ja jokainen ilmoitusaika tuottaa jonkin ilmoituksen hiljaista aikaa lukuun ottamatta.
 
