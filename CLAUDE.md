@@ -32,7 +32,8 @@ Ajastusketju (`fi.libre3ping`):
 2. `AlarmReceiver` ajastaa **ensin** seuraavan hälytyksen ja käynnistää vasta sitten haun, jotta ketju ei katkea, vaikka haku kaatuisi. `RescheduleReceiver` palauttaa ketjun käynnistyksen, kellonajan tai aikavyöhykkeen muutoksen ja päivityksen jälkeen.
 3. `FetchWorker` on expedited-tyyppinen, uniikki WorkManager-työ. Sillä ei ole tarkoituksella verkkorajoitetta, jotta lentotilassakin tulee virheilmoitus. Työ tarkistaa järjestyksessä hiljaisen ajan, tunnukset ja `blockReason`in ja ajaa sitten `HourlyFetch`in.
 4. `HourlyFetch` on puhdas ja testattava virhetaulukko. Verkko- ja 5xx-virheissä sekä 429:ssä yritetään uudelleen, kunnes ilmoitusajasta on kulunut `GRACE` (10 min). Väärät tunnukset ja `StepRequired` ovat *blocking*-virheitä: ne tallentuvat `AppSettings.blockReason`iin, eikä kirjautumista yritetä uudelleen ennen kuin käyttäjä ajaa yhteystestin. Näin tili ei lukitu.
-5. `Notifier` ja `NotificationText` muodostavat ilmoituksen. Lukema on tuore, jos se on alle 10 minuuttia vanha. Vanhaa arvoa ei koskaan näytetä tuoreena, ja jokainen ilmoitusaika tuottaa jonkin ilmoituksen hiljaista aikaa lukuun ottamatta.
+5. Jos `GlucoseWidget` on näytöllä (`isActive`), tulos ja myös virhe menevät widgetiin ilmoituksen sijaan, eikä hiljainen aika estä hakua. Widget tallentaa uusimman lukeman salattuna (`CredentialStore.lastReading`), poistaa sen `onDisabled`issa ja himmentää arvon epätarkalla hälytyksellä, kun lukema vanhenee.
+6. `Notifier` ja `NotificationText` muodostavat ilmoituksen. Lukema on tuore, jos se on alle 10 minuuttia vanha. Vanhaa arvoa ei koskaan näytetä tuoreena, ja jokainen ilmoitusaika tuottaa jonkin ilmoituksen hiljaista aikaa lukuun ottamatta.
 
 LibreLinkUp (`fi.libre3ping.llu`):
 
@@ -45,5 +46,5 @@ Sovelluksen tila: `Libre3PingApp` luo singletonit (`credentials`, `settings`, `l
 
 ## Testit
 
-- JVM-yksikkötestit tiedostossa `app/src/test` (`unitTests.isReturnDefaultValues = true`). Instrumentointitestejä ei ole. Android-riippuvainen koodi pidetään ohuena, ja logiikka (`nextSlot`, `HourlyFetch`, `NotificationText`, `QuietHours`, `LluParser`) testataan ilman Androidia. Aika ja viive injektoidaan.
+- JVM-yksikkötestit tiedostossa `app/src/test` (`unitTests.isReturnDefaultValues = true`). Instrumentointitestejä ei ole. Android-riippuvainen koodi pidetään ohuena, ja logiikka (`nextSlot`, `HourlyFetch`, `NotificationText`, `WidgetText`, `QuietHours`, `LluParser`) testataan ilman Androidia. Aika ja viive injektoidaan.
 - `LluClientTest` ajetaan MockWebServeriä vasten. Fixturet ovat hakemistossa `app/src/test/resources/llu/`, ja ne ovat keksittyjä ja anonymisoituja (ks. sen README.md). Uudet fixturet tehdään samalla tavalla eikä koskaan oikeista vastauksista kopioiden.

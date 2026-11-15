@@ -5,6 +5,8 @@ Libre 3 -glukoosiarvosta (mmol/l), trendinuolesta ja lukeman iästä. Arvo
 luetaan LibreLinkUp-pilvestä, joten virallinen Libre 3 -sovellus hoitaa
 edelleen sensorin ja hälytykset.
 
+Ilmoituksen sijaan arvon voi näyttää myös kotinäytön widgetissä (ks. Widget).
+
 Sovellus **ei** tee matala- tai korkea-hälytyksiä, tulkitse arvoa eikä
 tallenna historiaa. Se asennetaan sivulatauksena yhdelle käyttäjälle.
 
@@ -70,6 +72,22 @@ Valinnaiset asetukset:
   LibreLinkUp-sovelluksen versioon (esim. `4.17.0`) ja aja yhteystesti.
 - Ääni ja värinä säädetään Androidin ilmoitusasetuksista kanavalle
   *Tuntilukema*.
+
+## Widget
+
+Lisää widget sovelluksen kohdasta **Widget → Lisää widget** tai kotinäytön
+widget-valikosta. Kun widget on näytöllä:
+
+- Ilmoituksia ei näytetä. Lukema ja myös virheet näkyvät widgetissä.
+- Widget päivittyy samoina aikoina kuin ilmoitukset (:00 ja :30), heti
+  lisättäessä ja kun painat **Testaa yhteys**. Hiljainen aika ei koske
+  widgetiä.
+- Kun lukema on 10 minuuttia vanha, arvo himmenee, trendinuoli poistuu ja
+  teksti on `Ei tuore · klo 14.59`.
+- Uusin lukema (yksi arvo) tallennetaan salattuna puhelimeen, jotta widget
+  voidaan piirtää uudelleen. Se poistetaan, kun viimeinen widget poistetaan.
+
+Kun widget poistetaan, ilmoitukset palaavat seuraavasta ilmoitusajasta.
 
 ## Ilmoitukset
 
@@ -140,4 +158,5 @@ akkuasetuksista. Valmistajakohtaiset ohjeet: <https://dontkillmyapp.com>.
 | `RescheduleReceiver` | Uudelleenajastus käynnistyksen, kellon tai aikavyöhykkeen muutoksen ja päivityksen jälkeen |
 | `FetchWorker`, `HourlyFetch` | Haku ja virhetaulukko |
 | `Notifier`, `NotificationText` | Ilmoituskanava ja sisältö |
+| `GlucoseWidget`, `WidgetText` | Kotinäytön widget; korvaa ilmoitukset, kun se on näytöllä |
 | `SettingsActivity` | Tunnukset, yhteystesti, tila, luvat |
