@@ -80,6 +80,8 @@ private fun SettingsScreen(refresh: Int) {
     var password by remember { mutableStateOf(app.credentials.password.orEmpty()) }
     var apiVersion by remember { mutableStateOf(app.settings.apiVersion) }
     var enabled by remember { mutableStateOf(app.settings.enabled) }
+    var interval by remember { mutableStateOf(app.settings.intervalMinutes.toString()) }
+    var intervalMessage by remember { mutableStateOf<String?>(null) }
     var testResult by remember { mutableStateOf<String?>(null) }
     var testing by remember { mutableStateOf(false) }
     var localRefresh by remember { mutableIntStateOf(0) }
@@ -170,6 +172,28 @@ private fun SettingsScreen(refresh: Int) {
                 },
             )
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = interval,
+                onValueChange = { interval = it },
+                label = { Text("Ilmoitusväli (min)") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedButton(onClick = {
+                val minutes = HourlyScheduler.parseInterval(interval)
+                intervalMessage = if (minutes != null) {
+                    app.settings.intervalMinutes = minutes
+                    HourlyScheduler.schedule(context)
+                    localRefresh++
+                    "Ilmoitus $minutes min välein"
+                } else {
+                    "Anna kokonaisluku ${HourlyScheduler.MIN_INTERVAL_MINUTES}–${HourlyScheduler.MAX_INTERVAL_MINUTES}"
+                }
+            }) { Text("Tallenna") }
+        }
+        intervalMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         key(refresh, localRefresh) { StatusSection(context) }
 
         HorizontalDivider()
