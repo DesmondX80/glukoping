@@ -1,49 +1,77 @@
 package fi.libre3ping
 
 import android.content.Context
-import androidx.work.Constraints
+import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import fi.libre3ping.llu.LluException
+import java.time.Instant
 
-/** Hakee lukeman LluClientilla ja välittää tuloksen Notifierille. */
+/**
+ * Hakee lukeman LluClientilla ja välittää tuloksen Notifierille. Jokainen
+ * tasatunti tuottaa arvon, vanhentuneen lukeman tai virheilmoituksen.
+ *
+ * Työllä ei ole NetworkType.CONNECTED -rajoitetta, vaikka speksi sitä
+ * ehdotti: rajoitteella työ ei käynnistyisi lainkaan ilman verkkoa, eikä
+ * lentotilassa tulisi virheilmoitusta. Verkon odotus hoidetaan HourlyFetchissä.
+ */
 class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         val app = applicationContext.app
         val notifier = Notifier(applicationContext)
+        val scheduledAt = Instant.ofEpochMilli(inputData.getLong(KEY_SCHEDULED_AT, System.currentTimeMillis()))
+
+        fun finish(result: String): Result {
+            app.settings.recordFetch(System.currentTimeMillis(), result)
+            return Result.success()
+        }
+
         val email = app.credentials.email
         val password = app.credentials.password
         if (email.isNullOrEmpty() || password.isNullOrEmpty()) {
             notifier.showError("Tunnukset puuttuvat, syötä ne asetuksista")
-            app.settings.recordFetch(System.currentTimeMillis(), "Tunnukset puuttuvat")
-            return Result.success()
+            return finish("Tunnukset puuttuvat")
         }
-        try {
-            val reading = app.llu.fetchLatest(email, password)
-            notifier.showReading(reading)
-            app.settings.recordFetch(System.currentTimeMillis(), "Onnistui")
-        } catch (e: LluException) {
-            notifier.showError(e.message.orEmpty())
-            app.settings.recordFetch(System.currentTimeMillis(), e.message.orEmpty())
+
+        app.settings.blockReason?.let { reason ->
+            // Ei uusia kirjautumisyrityksiä (tilin lukitus), mutta tunti ei ohitu hiljaa.
+            notifier.showError(reason)
+            return finish("$reason (ei yritetty)")
         }
-        return Result.success()
+
+        val fetch = HourlyFetch(fetch = { app.llu.fetchLatest(email, password) })
+        return when (val result = fetch.run(deadline = scheduledAt.plus(HourlyFetch.GRACE))) {
+            is FetchResult.Success -> {
+                val now = Instant.now()
+                notifier.showReading(result.reading, now)
+                finish(if (NotificationText.isFresh(result.reading, now)) "Onnistui" else "Lukema vanha")
+            }
+            is FetchResult.Failure -> {
+                if (result.blocking) app.settings.blockReason = result.reason
+                (result.cause as? LluException.Parse)?.let {
+                    // Vain rakenne: avaimet ja tyypit, ei arvoja.
+                    Log.w(TAG, "Vastauksen rakenne: ${it.structure}")
+                }
+                notifier.showError(result.reason)
+                finish(result.reason)
+            }
+        }
     }
 
     companion object {
+        private const val TAG = "FetchWorker"
         private const val WORK_NAME = "hourly_fetch"
         const val KEY_SCHEDULED_AT = "scheduled_at"
 
         fun enqueue(context: Context, scheduledAt: Long) {
             val request = OneTimeWorkRequestBuilder<FetchWorker>()
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setInputData(workDataOf(KEY_SCHEDULED_AT to scheduledAt))
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.REPLACE, request)
