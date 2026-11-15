@@ -43,9 +43,10 @@ tallenna historiaa. Se asennetaan sivulatauksena yhdelle käyttäjälle.
    adb install -r app-debug.apk
    ```
 
-Eri koneella tehty build on allekirjoitettu eri debug-avaimella. Poista
-silloin vanha versio ensin (`adb uninstall fi.libre3ping`) ja syötä tunnukset
-uudelleen.
+Kaikki buildit allekirjoitetaan repon jaetulla debug-avaimella
+(`app/debug.keystore`), joten päivitys menee aina vanhan päälle riippumatta
+siitä, millä koneella se on rakennettu. Avain on vain sivulatausta varten eikä
+ole salainen.
 
 ## Käyttöönotto
 

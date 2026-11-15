@@ -8,3 +8,6 @@ captures/
 *.apk
 *.keystore
 *.jks
+
+# Jaettu debug-avain sallitaan, jotta kaikki buildit ovat samalla allekirjoituksella.
+!app/debug.keystore

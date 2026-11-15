@@ -12,11 +12,26 @@ android {
         applicationId = "fi.libre3ping"
         minSdk = 33
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.3.1"
+    }
+
+    // Jaettu debug-avain: pilvessä ja omalla koneella tehdyt buildit
+    // allekirjoitetaan samalla avaimella, joten päivitys menee aina vanhan päälle.
+    // Avain on vain sivulatausta varten, ei salainen.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = false
         }
