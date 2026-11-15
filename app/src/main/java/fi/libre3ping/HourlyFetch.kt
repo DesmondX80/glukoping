@@ -19,7 +19,7 @@ sealed class FetchResult {
 /**
  * Yhden tunnin haku virhetaulukon mukaan. Verkko- ja palvelinvirheissä sekä
  * 429:ssä yritetään uudelleen [deadline]en asti (10 min yli tasan), sitten
- * palautetaan virhe. Muut virheet palautetaan heti.
+ * palautetaan virhe. Aikaraja on lyhyempi, jos ilmoitusväli on alle 10 min. Muut virheet palautetaan heti.
  */
 class HourlyFetch(
     private val fetch: suspend () -> Reading,
@@ -53,5 +53,8 @@ class HourlyFetch(
     companion object {
         /** Kuinka kauan ilmoitusajan jälkeen haku saa vielä yrittää. */
         val GRACE: Duration = Duration.ofMinutes(10)
+
+        /** Aikaraja enintään väli, jotta yritykset eivät mene seuraavan ilmoitusajan päälle. */
+        fun graceFor(interval: Duration): Duration = minOf(GRACE, interval)
     }
 }

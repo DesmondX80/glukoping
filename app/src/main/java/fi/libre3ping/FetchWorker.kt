@@ -16,7 +16,7 @@ import java.time.ZoneId
 
 /**
  * Hakee lukeman LluClientilla ja välittää tuloksen Notifierille, tai
- * GlucoseWidgetille, jos widget on näytöllä. Jokainen ilmoitusaika (:00 ja :30)
+ * GlucoseWidgetille, jos widget on näytöllä. Jokainen ilmoitusaika (oletus :00 ja :30)
  * tuottaa arvon, vanhentuneen lukeman tai virheilmoituksen.
  *
  * Työllä ei ole NetworkType.CONNECTED -rajoitetta, vaikka speksi sitä
@@ -64,7 +64,7 @@ class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         }
 
         val fetch = HourlyFetch(fetch = { app.llu.fetchLatest(email, password) })
-        return when (val result = fetch.run(deadline = scheduledAt.plus(HourlyFetch.GRACE))) {
+        return when (val result = fetch.run(deadline = scheduledAt.plus(HourlyFetch.graceFor(settings.interval)))) {
             is FetchResult.Success -> {
                 val now = Instant.now()
                 showReading(result.reading, now)

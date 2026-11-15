@@ -8,26 +8,37 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.time.temporal.ChronoUnit
 
-/** Laskee seuraavan ilmoitusajan (:00 tai :30) ja asettaa tarkan hälytyksen. */
+/** Laskee seuraavan ilmoitusajan käyttäjän valitulla välillä ja asettaa tarkan hälytyksen. */
 object HourlyScheduler {
     const val EXTRA_SCHEDULED_AT = "scheduled_at"
 
-    /** Ilmoitusväli. Ajat tasataan tasatunnista: :00 ja :30. */
-    val INTERVAL: Duration = Duration.ofMinutes(30)
+    /** Oletusväli 30 min: ilmoitukset :00 ja :30. */
+    const val DEFAULT_INTERVAL_MINUTES = 30
+    const val MIN_INTERVAL_MINUTES = 1
+    const val MAX_INTERVAL_MINUTES = 24 * 60
+
+    /** Tekstikentän arvo minuutteina, tai null jos se ei ole sallitulla välillä. */
+    fun parseInterval(text: String): Int? =
+        text.trim().toIntOrNull()?.takeIf { it in MIN_INTERVAL_MINUTES..MAX_INTERVAL_MINUTES }
 
     /**
-     * Seuraava ilmoitusaika laitteen aikavyöhykkeessä. ZonedDateTime.plus
-     * lisää ajan aikajanalla, joten kesä- ja talviajan vaihto menee oikein.
+     * Seuraava ilmoitusaika laitteen aikavyöhykkeessä. Ajat lasketaan
+     * paikallisesta keskiyöstä [interval]in välein, ja jokainen vuorokausi
+     * alkaa ilmoituksella klo 0.00. Väli lasketaan aikajanalla, joten 30 min
+     * välillä ajat ovat :00 ja :30 myös kesä- ja talviajan vaihdon jälkeen.
      */
-    fun nextSlot(now: ZonedDateTime): ZonedDateTime {
-        var t = now.truncatedTo(ChronoUnit.HOURS)
-        while (!t.isAfter(now)) t = t.plus(INTERVAL)
-        return t
+    fun nextSlot(now: ZonedDateTime, interval: Duration = Duration.ofMinutes(DEFAULT_INTERVAL_MINUTES.toLong())): ZonedDateTime {
+        val zone = now.zone
+        val midnight = now.toLocalDate().atStartOfDay(zone)
+        val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay(zone)
+        val k = Duration.between(midnight, now).toMillis() / interval.toMillis() + 1
+        val candidate = midnight.plus(interval.multipliedBy(k))
+        return if (candidate.isBefore(nextMidnight)) candidate else nextMidnight
     }
 
-    fun nextSlot(now: Instant, zone: ZoneId): Instant = nextSlot(now.atZone(zone)).toInstant()
+    fun nextSlot(now: Instant, zone: ZoneId, interval: Duration): Instant =
+        nextSlot(now.atZone(zone), interval).toInstant()
 
     /** Asettaa hälytyksen seuraavalle ilmoitusajalle, tai peruu sen, jos pingi on pois. */
     fun schedule(context: Context, now: Instant = Instant.now()) {
@@ -36,7 +47,7 @@ object HourlyScheduler {
             cancel(context)
             return
         }
-        val at = nextSlot(now, ZoneId.systemDefault())
+        val at = nextSlot(now, ZoneId.systemDefault(), settings.interval)
         val alarmManager = context.getSystemService(AlarmManager::class.java)
         try {
             alarmManager.setExactAndAllowWhileIdle(

@@ -22,7 +22,7 @@ class Notifier(private val context: Context) {
             "Tuntilukema",
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Tuorein verensokeriarvo puolen tunnin välein"
+            description = "Tuorein verensokeriarvo valitun ilmoitusvälin mukaan"
         }
         manager.createNotificationChannel(channel)
     }

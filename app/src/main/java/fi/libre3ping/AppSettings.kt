@@ -2,6 +2,7 @@ package fi.libre3ping
 
 import android.content.Context
 import fi.libre3ping.llu.LluClient
+import java.time.Duration
 import java.time.LocalTime
 
 /** Muut kuin salaiset asetukset ja tila. Ei glukoosiarvoja. */
@@ -16,6 +17,15 @@ class AppSettings(context: Context) {
     var enabled: Boolean
         get() = prefs.getBoolean("enabled", true)
         set(value) = prefs.edit().putBoolean("enabled", value).apply()
+
+    /** Ilmoitusväli minuutteina (HourlyScheduler.MIN..MAX_INTERVAL_MINUTES). */
+    var intervalMinutes: Int
+        get() = prefs.getInt("interval_minutes", HourlyScheduler.DEFAULT_INTERVAL_MINUTES)
+            .coerceIn(HourlyScheduler.MIN_INTERVAL_MINUTES, HourlyScheduler.MAX_INTERVAL_MINUTES)
+        set(value) = prefs.edit().putInt("interval_minutes", value).apply()
+
+    val interval: Duration
+        get() = Duration.ofMinutes(intervalMinutes.toLong())
 
     /** Seuraavan hälytyksen aika (epoch ms), 0 jos ei asetettu. */
     var nextAlarmAt: Long

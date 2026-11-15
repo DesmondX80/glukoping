@@ -101,4 +101,10 @@ class HourlyFetchTest {
             assertEquals(1, calls)
         }
     }
+
+    @Test
+    fun graceIsCappedByInterval() {
+        assertEquals(Duration.ofMinutes(10), HourlyFetch.graceFor(Duration.ofMinutes(30)))
+        assertEquals(Duration.ofMinutes(3), HourlyFetch.graceFor(Duration.ofMinutes(3)))
+    }
 }

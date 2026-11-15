@@ -1,7 +1,9 @@
 package fi.libre3ping
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -65,7 +67,57 @@ class HourlySchedulerTest {
     fun instantOverload() {
         assertEquals(
             Instant.parse("2026-11-15T13:00:00Z"),
-            HourlyScheduler.nextSlot(Instant.parse("2026-11-15T12:59:59Z"), helsinki),
+            HourlyScheduler.nextSlot(Instant.parse("2026-11-15T12:59:59Z"), helsinki, Duration.ofMinutes(30)),
         )
+    }
+
+    private fun next(local: String, minutes: Long): ZonedDateTime =
+        HourlyScheduler.nextSlot(at(local), Duration.ofMinutes(minutes))
+
+    @Test
+    fun oneMinuteInterval() {
+        assertEquals(at("2026-11-15T14:08:00"), next("2026-11-15T14:07:00", 1))
+        assertEquals(at("2026-11-15T14:08:00"), next("2026-11-15T14:07:59", 1))
+    }
+
+    @Test
+    fun fiveMinuteIntervalAlignsToClock() {
+        assertEquals(at("2026-11-15T14:10:00"), next("2026-11-15T14:07:12", 5))
+        assertEquals(at("2026-11-15T15:00:00"), next("2026-11-15T14:55:00", 5))
+    }
+
+    @Test
+    fun oddIntervalCountsFromMidnight() {
+        // 7 min: 14.00 = 120 * 7 min keskiyöstä, seuraava 14.07.
+        assertEquals(at("2026-11-15T14:07:00"), next("2026-11-15T14:00:00", 7))
+        // 45 min: 0.00, 0.45, 1.30, ...
+        assertEquals(at("2026-11-15T01:30:00"), next("2026-11-15T00:46:00", 45))
+    }
+
+    @Test
+    fun dayAlwaysStartsAtMidnight() {
+        // 7 min: viimeinen aika 23.55 (205 * 7), sitten keskiyö eikä 0.02.
+        assertEquals(at("2026-11-16T00:00:00"), next("2026-11-15T23:55:00", 7))
+        // Kerran vuorokaudessa: aina seuraava keskiyö.
+        assertEquals(at("2026-11-16T00:00:00"), next("2026-11-15T00:00:00", 24 * 60))
+    }
+
+    @Test
+    fun hourlyIntervalAcrossSpringForward() {
+        // 29.3.2026 kello 03.00 -> 04.00: kello 3 jää pois.
+        val n = next("2026-03-29T02:10:00", 60)
+        assertEquals(4, n.hour)
+        assertEquals(0, n.minute)
+    }
+
+    @Test
+    fun parseInterval() {
+        assertEquals(1, HourlyScheduler.parseInterval("1"))
+        assertEquals(15, HourlyScheduler.parseInterval(" 15 "))
+        assertEquals(1440, HourlyScheduler.parseInterval("1440"))
+        assertNull(HourlyScheduler.parseInterval("0"))
+        assertNull(HourlyScheduler.parseInterval("1441"))
+        assertNull(HourlyScheduler.parseInterval("7,5"))
+        assertNull(HourlyScheduler.parseInterval(""))
     }
 }
