@@ -1,0 +1,142 @@
+# Libre3 Ping
+
+Android-sovellus, joka näyttää joka tasatunti ilmoituksen tuoreimmasta
+Libre 3 -glukoosiarvosta (mmol/l), trendinuolesta ja lukeman iästä. Arvo
+luetaan LibreLinkUp-pilvestä, joten virallinen Libre 3 -sovellus hoitaa
+edelleen sensorin ja hälytykset.
+
+Sovellus **ei** tee matala- tai korkea-hälytyksiä, tulkitse arvoa eikä
+tallenna historiaa. Se asennetaan sivulatauksena yhdelle käyttäjälle.
+
+> LibreLinkUp-rajapinta on epävirallinen ja voi muuttua varoittamatta. Jos
+> ilmoitus sanoo "Rajapinnan vastaus on muuttunut", katso Vianetsintä.
+
+## Esivaatimukset
+
+- LibreLinkUp-tili, jossa kutsu Libre 3 -sovelluksesta ja käyttöehdot on
+  hyväksytty. Oman lukeman pitää näkyä LibreLinkUp-sovelluksessa.
+- Android 13 tai uudempi.
+
+## Asennus
+
+### Suoraan puhelimessa
+
+1. Lataa `.apk`-tiedosto puhelimeen.
+2. Avaa tiedosto. Android kysyy luvan asentaa tuntemattomia sovelluksia:
+   salli se sille sovellukselle, jolla avasit tiedoston (esim. Tiedostot tai
+   selain), ja palaa asennukseen.
+3. Jos Play Protect varoittaa tuntemattomasta kehittäjästä, valitse
+   **Asenna silti**.
+
+### Tietokoneelta adb:llä
+
+1. Puhelimessa: ota kehittäjäasetukset käyttöön (Asetukset → Tietoja
+   puhelimesta → napauta *Koontiversion numero* 7 kertaa) ja kytke
+   Kehittäjäasetuksista **USB-virheenkorjaus** päälle.
+2. Kytke puhelin USB:llä ja hyväksy virheenkorjauskysely.
+3. Rakenna ja asenna:
+   ```
+   ./gradlew installDebug
+   ```
+   tai asenna valmis APK:
+   ```
+   adb install -r app-debug.apk
+   ```
+
+Eri koneella tehty build on allekirjoitettu eri debug-avaimella. Poista
+silloin vanha versio ensin (`adb uninstall fi.libre3ping`) ja syötä tunnukset
+uudelleen.
+
+## Käyttöönotto
+
+1. Avaa **Libre3 Ping**.
+2. Syötä LibreLinkUp-sähköposti ja -salasana ja paina **Testaa yhteys**.
+   Arvon pitää täsmätä LibreLinkUp-sovellukseen.
+3. Myönnä kohdassa **Luvat** puuttuvat luvat:
+   - **Ilmoitukset**: ilman tätä ilmoitusta ei näy.
+   - **Tarkat hälytykset**: yleensä myönnetty automaattisesti.
+   - **Akun optimoinnin ohitus**: suositeltava, koska osa valmistajista
+     viivästyttää taustahälytyksiä. Vastaa **Salli**.
+4. Varmista, että **Tuntipingi** on päällä. Tilassa näkyy **Seuraava
+   hälytys** seuraavalle tasatunnille.
+
+Valinnaiset asetukset:
+
+- **Näytä arvo lukitusnäytöllä**: kytke pois, jos arvo ei saa näkyä
+  lukitusnäytöllä.
+- **Hiljainen aika**: ei ilmoituksia annettuna aikana (esim. 22.00–7.00).
+- **API-versio**: jos ilmoitus sanoo "API-versio vanhentunut", nosta tämä
+  LibreLinkUp-sovelluksen versioon (esim. `4.17.0`) ja aja yhteystesti.
+- Ääni ja värinä säädetään Androidin ilmoitusasetuksista kanavalle
+  *Tuntilukema*.
+
+## Ilmoitukset
+
+| Tilanne | Otsikko | Teksti |
+|---|---|---|
+| Tuore lukema (alle 10 min) | `6,4 mmol/l →` | `Mitattu 14.59 · 1 min sitten` |
+| Vanha lukema (10 min tai yli) | `Ei tuoretta lukemaa` | `Viimeisin 6,4 mmol/l klo 13.42` |
+| Haku epäonnistui | `Verensokerin haku epäonnistui` | Lyhyt syy |
+
+Jokainen tasatunti tuottaa ilmoituksen (paitsi hiljaisena aikana). Vanhaa
+arvoa ei koskaan näytetä tuoreena.
+
+## Vianetsintä
+
+| Ilmoitus / tila | Mitä tehdä |
+|---|---|
+| Ei verkkoyhteyttä | Sovellus yrittää uudelleen 10 min yli tasan asti. Tarkista verkko. |
+| Väärä sähköposti tai salasana | Korjaa tunnukset ja paina **Testaa yhteys**. Sovellus ei yritä itse uudelleen, jottei tili lukitu. |
+| Avaa LibreLinkUp ja hyväksy ehdot | Avaa LibreLinkUp, hyväksy ehdot ja aja **Testaa yhteys**. |
+| API-versio vanhentunut | Nosta API-versiota lisäasetuksista. |
+| LibreLinkUp-yhteyttä ei löydy | Hyväksy kutsu LibreLinkUpissa. |
+| Rajapinnan vastaus on muuttunut | Rajapinta on muuttunut. Yhteystesti näyttää vastauksen rakenteen (vain avaimet, ei arvoja); korjaus tehdään tiedostoon `LluParser.kt`. |
+| Ilmoitusta ei tule lainkaan | Tarkista sovelluksen luvat, akun optimointi ja että **Tuntipingi** on päällä. |
+
+Tarkistukset adb:llä:
+
+```
+# Sovelluksen seuraava hälytys (pitää olla seuraavalla tasatunnilla)
+adb shell dumpsys alarm | grep -A3 fi.libre3ping
+
+# Doze-testi: pakota laite lepotilaan; ilmoituksen pitää silti tulla tasatunnilla
+adb shell dumpsys deviceidle force-idle
+# Takaisin normaaliksi
+adb shell dumpsys deviceidle unforce
+
+# Sovelluksen lokit (eivät sisällä tunnuksia, tokenia eikä glukoosiarvoja)
+adb logcat -s FetchWorker
+```
+
+Joissakin puhelimissa (esim. Xiaomi, Huawei, OnePlus, Samsung) taustatoiminta
+tai "automaattinen käynnistys" pitää sallia myös valmistajan omista
+akkuasetuksista. Valmistajakohtaiset ohjeet: <https://dontkillmyapp.com>.
+
+## Hyväksymisajo (24 h)
+
+- [ ] 24 tunnin ajossa (näyttö pois, ei laturissa) tulee 24 ilmoitusta, jokainen 60 s sisällä tasatunnista
+- [ ] Ilmoituksen arvo on sama kuin LibreLinkUp-sovelluksessa samalla minuutilla
+- [ ] Uudelleenkäynnistyksen jälkeen seuraava tasatunnin ilmoitus tulee avaamatta sovellusta
+- [ ] Lentotilassa tulee virheilmoitus, ei vanhaa arvoa
+- [ ] **Testaa yhteys** palauttaa arvon 5 sekunnissa
+- [ ] Tunnuksia, tokenia tai arvoja ei löydy logcatista eikä reposta
+
+## Kehitys
+
+- Kotlin, Jetpack Compose, OkHttp, kotlinx.serialization, WorkManager,
+  coroutines. minSdk 33.
+- Yksikkötestit: `./gradlew test` (MockWebServer ja anonymisoidut fixturet
+  hakemistossa `app/src/test/resources/llu/`).
+- Tunnukset salataan Android Keystoren AES-256-GCM-avaimella
+  (`CredentialStore`). Niitä ei tallenneta repoon, testeihin eikä lokeihin.
+
+| Komponentti | Vastuu |
+|---|---|
+| `LluClient`, `LluParser` | LibreLinkUp-kutsut, otsakkeet, alueohjaus, jäsennys |
+| `CredentialStore` | Salatut tunnukset ja istunto |
+| `HourlyScheduler` | Seuraava tasatunti ja tarkka hälytys |
+| `AlarmReceiver` | Ajastaa ensin seuraavan hälytyksen, sitten käynnistää haun |
+| `RescheduleReceiver` | Uudelleenajastus käynnistyksen, kellon tai aikavyöhykkeen muutoksen ja päivityksen jälkeen |
+| `FetchWorker`, `HourlyFetch` | Haku ja virhetaulukko |
+| `Notifier`, `NotificationText` | Ilmoituskanava ja sisältö |
+| `SettingsActivity` | Tunnukset, yhteystesti, tila, luvat |
