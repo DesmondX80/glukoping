@@ -52,34 +52,42 @@ ole salainen.
 
 ## Käyttöönotto
 
+Sovelluksessa on kolme välilehteä: **Tila**, **Asetukset** ja **Luvat**.
+
 1. Avaa **Libre3 Ping**.
-2. Syötä LibreLinkUp-sähköposti ja -salasana ja paina **Testaa yhteys**.
-   Arvon pitää täsmätä LibreLinkUp-sovellukseen.
-3. Myönnä kohdassa **Luvat** puuttuvat luvat:
+2. Syötä **Asetukset**-välilehdellä LibreLinkUp-sähköposti ja -salasana ja
+   paina **Testaa yhteys**. Arvon pitää täsmätä LibreLinkUp-sovellukseen.
+3. Myönnä **Luvat**-välilehdellä puuttuvat luvat:
    - **Ilmoitukset**: ilman tätä ilmoitusta ei näy.
    - **Tarkat hälytykset**: yleensä myönnetty automaattisesti.
    - **Akun optimoinnin ohitus**: suositeltava, koska osa valmistajista
      viivästyttää taustahälytyksiä. Vastaa **Salli**.
-4. Varmista, että **Tuntipingi** on päällä. Tilassa näkyy **Seuraava
-   hälytys** seuraavalle ilmoitusajalle.
+4. **Tila**-välilehden oikeassa yläkulmassa pitää lukea **Päällä** (napautus
+   kytkee pingin päälle tai pois). Rengas näyttää seuraavan ilmoitusajan ja
+   kuinka monta minuuttia siihen on.
+
+Tila-välilehdellä näkyvät myös viimeisin haku, lupien tila, widget ja
+hiljainen aika. Ruudun napautus vie asetukseen, jolla sitä muutetaan.
 
 Valinnaiset asetukset:
 
-- **Ilmoitusväli (min)**: kuinka usein lukema näytetään, oletus 30 (ks.
-  Ilmoitusväli).
-
-- **Näytä arvo lukitusnäytöllä**: kytke pois, jos arvo ei saa näkyä
-  lukitusnäytöllä.
-- **Hiljainen aika**: ei ilmoituksia annettuna aikana (esim. 22.00–7.00).
-- **API-versio**: jos ilmoitus sanoo "API-versio vanhentunut", nosta tämä
-  LibreLinkUp-sovelluksen versioon (esim. `4.17.0`) ja aja yhteystesti.
+- **Ilmoitusväli**: Tila-välilehden pikavalinnat 15, 30 ja 60 min tai
+  **Muu** (ks. Ilmoitusväli).
+- **Näytä arvo lukitusnäytöllä** (Asetukset): kytke pois, jos arvo ei saa
+  näkyä lukitusnäytöllä.
+- **Hiljainen aika** (Asetukset): ei ilmoituksia annettuna aikana (esim.
+  22.00–7.00).
+- **API-versio** (Asetukset → Lisäasetukset): jos ilmoitus sanoo "API-versio
+  vanhentunut", nosta tämä LibreLinkUp-sovelluksen versioon (esim. `4.17.0`)
+  ja aja yhteystesti.
 - Ääni ja värinä säädetään Androidin ilmoitusasetuksista kanavalle
   *Tuntilukema*.
 
 ## Ilmoitusväli
 
-Kentässä **Ilmoitusväli (min)** valitaan, kuinka usein lukema haetaan ja
-näytetään: 1–1440 minuuttia, oletus 30. Ilmoitusajat lasketaan keskiyöstä,
+Ilmoitusväli kertoo, kuinka usein lukema haetaan ja näytetään: 1–1440
+minuuttia, oletus 30. Se valitaan Tila-välilehden pikavalinnoista tai
+kohdasta **Muu** (myös Asetukset → Pingi → Muuta). Ilmoitusajat lasketaan keskiyöstä,
 ja jokainen vuorokausi alkaa ilmoituksella klo 0.00. Esimerkiksi:
 
 | Väli | Ilmoitusajat |
@@ -95,7 +103,7 @@ akun optimoinnin ohitus kannattaa myöntää.
 
 ## Widget
 
-Lisää widget sovelluksen kohdasta **Widget → Lisää widget** tai kotinäytön
+Lisää widget **Asetukset**-välilehden kohdasta **Widget → Lisää widget** tai kotinäytön
 widget-valikosta. Kun widget on näytöllä:
 
 - Ilmoituksia ei näytetä. Lukema ja myös virheet näkyvät widgetissä.
@@ -130,7 +138,7 @@ arvoa ei koskaan näytetä tuoreena.
 | API-versio vanhentunut | Nosta API-versiota lisäasetuksista. |
 | LibreLinkUp-yhteyttä ei löydy | Hyväksy kutsu LibreLinkUpissa. |
 | Rajapinnan vastaus on muuttunut | Rajapinta on muuttunut. Yhteystesti näyttää vastauksen rakenteen (vain avaimet, ei arvoja); korjaus tehdään tiedostoon `LluParser.kt`. |
-| Ilmoitusta ei tule lainkaan | Tarkista sovelluksen luvat, akun optimointi ja että **Tuntipingi** on päällä. |
+| Ilmoitusta ei tule lainkaan | Tarkista sovelluksen luvat, akun optimointi ja että Tila-välilehdellä lukee **Päällä**. |
 
 Tarkistukset adb:llä:
 
@@ -179,4 +187,4 @@ akkuasetuksista. Valmistajakohtaiset ohjeet: <https://dontkillmyapp.com>.
 | `FetchWorker`, `HourlyFetch` | Haku ja virhetaulukko |
 | `Notifier`, `NotificationText` | Ilmoituskanava ja sisältö |
 | `GlucoseWidget`, `WidgetText` | Kotinäytön widget; korvaa ilmoitukset, kun se on näytöllä |
-| `SettingsActivity` | Tunnukset, yhteystesti, tila, luvat |
+| `SettingsActivity`, `ui/` | Tumma käyttöliittymä: Tila, Asetukset ja Luvat |

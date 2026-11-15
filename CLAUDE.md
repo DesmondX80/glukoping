@@ -42,9 +42,11 @@ LibreLinkUp (`fi.libre3ping.llu`):
 - Virheet ovat `LluException`-alaluokkia (`LluModels.kt`), ja niiden viestit näytetään sellaisenaan käyttäjälle ilmoituksessa.
 - Istunto välitetään `LluSessionStore`-rajapinnan kautta. Tuotannossa toteutus on `CredentialStore` (Keystoren AES-256-GCM, ei EncryptedSharedPreferencesia), testeissä `InMemorySessionStore`.
 
+Käyttöliittymä (`fi.libre3ping.ui`): `SettingsActivity` on ainoa aktiviteetti, jossa on kolme välilehteä (`StatusScreen`, `SettingsScreen`, `PermissionsScreen`). Sovellus on aina tumma (`Theme.kt`, `Palette`). Ikonit ovat vektoridrawableja, koska Material-ikonikirjastoa ei ole riippuvuuksissa. Näkymät lukevat asetukset suoraan `AppSettings`ista, ja ne koostetaan uudelleen `refresh`-laskurin muuttuessa (näkymään palattaessa tai `onChanged`-kutsun jälkeen).
+
 Sovelluksen tila: `Libre3PingApp` luo singletonit (`credentials`, `settings`, `llu`), joihin päästään `context.app`-laajennuksella. `AppSettings` sisältää ei-salaiset asetukset ja tilan SharedPreferencesissa. Varmuuskopiointi on estetty.
 
 ## Testit
 
-- JVM-yksikkötestit tiedostossa `app/src/test` (`unitTests.isReturnDefaultValues = true`). Instrumentointitestejä ei ole. Android-riippuvainen koodi pidetään ohuena, ja logiikka (`nextSlot`, `HourlyFetch`, `NotificationText`, `WidgetText`, `QuietHours`, `LluParser`) testataan ilman Androidia. Aika ja viive injektoidaan.
+- JVM-yksikkötestit tiedostossa `app/src/test` (`unitTests.isReturnDefaultValues = true`). Instrumentointitestejä ei ole. Android-riippuvainen koodi pidetään ohuena, ja logiikka (`nextSlot`, `HourlyFetch`, `NotificationText`, `WidgetText`, `QuietHours`, `LluParser`, `NextAlarmProgress`) testataan ilman Androidia. Aika ja viive injektoidaan.
 - `LluClientTest` ajetaan MockWebServeriä vasten. Fixturet ovat hakemistossa `app/src/test/resources/llu/`, ja ne ovat keksittyjä ja anonymisoituja (ks. sen README.md). Uudet fixturet tehdään samalla tavalla eikä koskaan oikeista vastauksista kopioiden.
