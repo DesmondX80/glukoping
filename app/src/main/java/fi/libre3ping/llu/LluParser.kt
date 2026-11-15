@@ -23,6 +23,12 @@ sealed class LoginOutcome {
 /**
  * Vastausten jäsennys. Kaikki kenttänimet ovat tässä tiedostossa, jotta ne
  * voidaan korjata yhdestä paikasta oikean vastauksen perusteella.
+ *
+ * Varmistettu oikeaa rajapintaa vastaan 2026-11-15 (vaihe 4): kirjautuminen,
+ * data.authTicket.token, data.user.id, account-id-otsake, /llu/connections ja
+ * glucoseMeasurement-kentät tuottivat saman arvon, nuolen ja mittausajan kuin
+ * LibreLinkUp-sovellus. Virhepolkujen status-koodit (2, 4, 920) ovat edelleen
+ * lähteiden varassa, koska niitä ei voi laukaista turvallisesti.
  */
 object LluParser {
     // Rajapinnan status-koodit (epävirallinen, varmistettava).
