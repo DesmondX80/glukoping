@@ -1,0 +1,1 @@
+{"status":4,"data":{"step":{"type":"tou","componentName":"AcceptDocument","props":{"reaccept":true,"titleKey":"Common.termsOfUse","type":"tou"}},"user":{"accountType":"pat","country":"FI"},"authTicket":{"token":"limited-token","expires":1999999999,"duration":3600000}}}

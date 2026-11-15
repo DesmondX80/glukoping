@@ -1,0 +1,1 @@
+{"status":0,"data":{"user":{"id":"00000000-0000-0000-0000-000000000001","firstName":"Testi","lastName":"Käyttäjä","email":"testi@example.com","country":"FI"},"authTicket":{"token":"test-token-abc","expires":1999999999,"duration":15552000000}}}

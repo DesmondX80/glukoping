@@ -1,0 +1,189 @@
+package fi.libre3ping.llu
+
+import kotlinx.coroutines.test.runTest
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+import java.time.Instant
+import java.util.concurrent.TimeUnit
+
+class LluClientTest {
+    private lateinit var server: MockWebServer
+    private lateinit var session: InMemorySessionStore
+    private lateinit var client: LluClient
+
+    @Before
+    fun setUp() {
+        server = MockWebServer()
+        server.start()
+        session = InMemorySessionStore()
+        client = LluClient(
+            http = OkHttpClient(),
+            session = session,
+            apiVersion = { "4.16.0" },
+            defaultBaseUrl = server.url("/").toString().trimEnd('/'),
+            regionBaseUrl = { region -> server.url("/$region").toString().trimEnd('/') },
+        )
+    }
+
+    @After
+    fun tearDown() {
+        server.shutdown()
+    }
+
+    private fun fixture(name: String): String =
+        javaClass.getResource("/llu/$name")!!.readText()
+
+    private fun ok(name: String) = MockResponse().setResponseCode(200).setBody(fixture(name))
+
+    @Test
+    fun loginThenFetchReturnsReadingAndSendsHeaders() = runTest {
+        server.enqueue(ok("login_success.json"))
+        server.enqueue(ok("connections.json"))
+
+        val reading = client.fetchLatest("a@example.com", "pw")
+
+        assertEquals(6.4, reading.mmol, 0.0001)
+        assertEquals(3, reading.trendArrow)
+        assertEquals(Instant.parse("2026-11-15T12:59:00Z"), reading.measuredAt)
+
+        val login = server.takeRequest(1, TimeUnit.SECONDS)!!
+        assertEquals("POST", login.method)
+        assertEquals("/llu/auth/login", login.path)
+        assertEquals("llu.android", login.getHeader("product"))
+        assertEquals("4.16.0", login.getHeader("version"))
+        assertTrue(login.body.readUtf8().contains("\"email\":\"a@example.com\""))
+
+        val conn = server.takeRequest(1, TimeUnit.SECONDS)!!
+        assertEquals("GET", conn.method)
+        assertEquals("/llu/connections", conn.path)
+        assertEquals("Bearer test-token-abc", conn.getHeader("authorization"))
+        assertEquals(
+            LluClient.sha256Hex("00000000-0000-0000-0000-000000000001"),
+            conn.getHeader("account-id"),
+        )
+    }
+
+    @Test
+    fun regionRedirectStoresRegionAndLogsInAgain() = runTest {
+        server.enqueue(ok("login_redirect.json"))
+        server.enqueue(ok("login_success.json"))
+        server.enqueue(ok("connections.json"))
+
+        client.fetchLatest("a@example.com", "pw")
+
+        assertEquals("/llu/auth/login", server.takeRequest().path)
+        assertEquals("/eu/llu/auth/login", server.takeRequest().path)
+        assertEquals("/eu/llu/connections", server.takeRequest().path)
+        assertTrue(session.baseUrl!!.endsWith("/eu"))
+    }
+
+    @Test
+    fun storedTokenIsReused() = runTest {
+        session.token = "stored"
+        session.accountIdHash = "hash"
+        server.enqueue(ok("connections.json"))
+
+        client.fetchLatest("a@example.com", "pw")
+
+        assertEquals(1, server.requestCount)
+        assertEquals("Bearer stored", server.takeRequest().getHeader("authorization"))
+    }
+
+    @Test
+    fun unauthorizedTriggersOneReloginAndRetry() = runTest {
+        session.token = "expired"
+        session.accountIdHash = "hash"
+        server.enqueue(MockResponse().setResponseCode(401))
+        server.enqueue(ok("login_success.json"))
+        server.enqueue(ok("connections.json"))
+
+        val reading = client.fetchLatest("a@example.com", "pw")
+
+        assertEquals(6.4, reading.mmol, 0.0001)
+        assertEquals(3, server.requestCount)
+        assertEquals("test-token-abc", session.token)
+    }
+
+    @Test
+    fun secondUnauthorizedIsError() = runTest {
+        session.token = "expired"
+        session.accountIdHash = "hash"
+        server.enqueue(MockResponse().setResponseCode(401))
+        server.enqueue(ok("login_success.json"))
+        server.enqueue(MockResponse().setResponseCode(401))
+
+        expect<LluException.Unauthorized> { client.fetchLatest("a@example.com", "pw") }
+        assertNull(session.token)
+    }
+
+    @Test
+    fun rateLimitedReadsRetryAfter() = runTest {
+        server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "120"))
+
+        val e = expect<LluException.RateLimited> { client.fetchLatest("a@example.com", "pw") }
+        assertEquals(120L, e.retryAfterSeconds)
+    }
+
+    @Test
+    fun touStepIsReported() = runTest {
+        server.enqueue(ok("login_tou.json"))
+
+        val e = expect<LluException.StepRequired> { client.fetchLatest("a@example.com", "pw") }
+        assertEquals("tou", e.step)
+        assertNull(session.token)
+    }
+
+    @Test
+    fun badCredentials() = runTest {
+        server.enqueue(ok("login_bad_credentials.json"))
+        expect<LluException.InvalidCredentials> { client.fetchLatest("a@example.com", "pw") }
+    }
+
+    @Test
+    fun versionRejected() = runTest {
+        server.enqueue(ok("version_rejected.json"))
+        expect<LluException.VersionRejected> { client.fetchLatest("a@example.com", "pw") }
+    }
+
+    @Test
+    fun noConnections() = runTest {
+        server.enqueue(ok("login_success.json"))
+        server.enqueue(ok("connections_empty.json"))
+        expect<LluException.NoConnections> { client.fetchLatest("a@example.com", "pw") }
+    }
+
+    @Test
+    fun unexpectedShapeIsParseErrorWithoutValues() = runTest {
+        server.enqueue(ok("login_success.json"))
+        server.enqueue(MockResponse().setBody("""{"status":0,"data":[{"glucose":{"v":6.4}}]}"""))
+
+        val e = expect<LluException.Parse> { client.fetchLatest("a@example.com", "pw") }
+        assertTrue(e.structure.contains("glucose"))
+        assertTrue(!e.structure.contains("6.4"))
+    }
+
+    @Test
+    fun networkFailure() = runTest {
+        server.shutdown()
+        expect<LluException.Network> { client.fetchLatest("a@example.com", "pw") }
+    }
+
+    private inline fun <reified T : LluException> expect(block: () -> Unit): T {
+        try {
+            block()
+        } catch (e: LluException) {
+            if (e is T) return e
+            fail("Odotettiin ${T::class.simpleName}, saatiin ${e::class.simpleName}")
+        }
+        fail("Odotettiin ${T::class.simpleName}, ei poikkeusta")
+        throw AssertionError()
+    }
+}
