@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -105,6 +106,9 @@ private fun SettingsScreen() {
                             "${Format.mmol(r.mmol)} mmol/l$arrow\nMitattu " +
                                 "${Format.time(r.measuredAt, ZoneId.systemDefault())} · " +
                                 Format.age(r.measuredAt, Instant.now())
+                        } catch (e: LluException.Parse) {
+                            // Vain avaimet ja tyypit, ei arvoja eikä tunnuksia.
+                            "${e.message}\n\nVastauksen rakenne:\n${e.structure}"
                         } catch (e: LluException) {
                             e.message
                         } catch (e: Exception) {
@@ -116,7 +120,9 @@ private fun SettingsScreen() {
                 },
             ) { Text("Testaa yhteys") }
         }
-        testResult?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+        testResult?.let {
+            SelectionContainer { Text(it, style = MaterialTheme.typography.bodyLarge) }
+        }
 
         HorizontalDivider()
         Text("Lisäasetukset", style = MaterialTheme.typography.titleMedium)
