@@ -39,6 +39,8 @@ import java.time.ZoneId
 class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Notifier(this).ensureChannel()
+        HourlyScheduler.schedule(this)
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
