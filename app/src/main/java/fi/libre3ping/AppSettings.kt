@@ -2,6 +2,7 @@ package fi.libre3ping
 
 import android.content.Context
 import fi.libre3ping.llu.LluClient
+import java.time.LocalTime
 
 /** Muut kuin salaiset asetukset ja tila. Ei glukoosiarvoja. */
 class AppSettings(context: Context) {
@@ -35,6 +36,26 @@ class AppSettings(context: Context) {
     var blockReason: String?
         get() = prefs.getString("block_reason", null)
         set(value) = prefs.edit().putString("block_reason", value).apply()
+
+    /** Hiljainen aika päällä (oletus pois). */
+    var quietEnabled: Boolean
+        get() = prefs.getBoolean("quiet_enabled", false)
+        set(value) = prefs.edit().putBoolean("quiet_enabled", value).apply()
+
+    var quietHours: QuietHours
+        get() = QuietHours(
+            LocalTime.ofSecondOfDay(prefs.getInt("quiet_start", 22 * 3600).toLong()),
+            LocalTime.ofSecondOfDay(prefs.getInt("quiet_end", 7 * 3600).toLong()),
+        )
+        set(value) = prefs.edit()
+            .putInt("quiet_start", value.start.toSecondOfDay())
+            .putInt("quiet_end", value.end.toSecondOfDay())
+            .apply()
+
+    /** Näytä arvo lukitusnäytöllä (oletus) vai piilota sisältö. */
+    var showOnLockScreen: Boolean
+        get() = prefs.getBoolean("show_on_lock_screen", true)
+        set(value) = prefs.edit().putBoolean("show_on_lock_screen", value).apply()
 
     fun recordFetch(atMillis: Long, result: String) {
         prefs.edit().putLong("last_fetch_at", atMillis).putString("last_result", result).apply()

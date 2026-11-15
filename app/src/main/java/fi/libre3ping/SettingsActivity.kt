@@ -173,6 +173,9 @@ private fun SettingsScreen(refresh: Int) {
         key(refresh) { PermissionsSection(context) }
 
         HorizontalDivider()
+        DisplaySection(context)
+
+        HorizontalDivider()
         Text("Lisäasetukset", style = MaterialTheme.typography.titleMedium)
         OutlinedTextField(
             value = apiVersion,
@@ -184,6 +187,63 @@ private fun SettingsScreen(refresh: Int) {
         OutlinedButton(onClick = { app.settings.apiVersion = apiVersion; testResult = "Tallennettu" }) {
             Text("Tallenna API-versio")
         }
+    }
+}
+
+@Composable
+private fun DisplaySection(context: Context) {
+    val s = context.app.settings
+    var quietEnabled by remember { mutableStateOf(s.quietEnabled) }
+    var start by remember { mutableStateOf(QuietHours.format(s.quietHours.start)) }
+    var end by remember { mutableStateOf(QuietHours.format(s.quietHours.end)) }
+    var showOnLock by remember { mutableStateOf(s.showOnLockScreen) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    Text("Näkyvyys", style = MaterialTheme.typography.titleMedium)
+    SwitchRow("Näytä arvo lukitusnäytöllä", showOnLock) {
+        showOnLock = it
+        s.showOnLockScreen = it
+    }
+    SwitchRow("Hiljainen aika", quietEnabled) {
+        quietEnabled = it
+        s.quietEnabled = it
+    }
+    if (quietEnabled) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = start,
+                onValueChange = { start = it },
+                label = { Text("Alkaa") },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = end,
+                onValueChange = { end = it },
+                label = { Text("Päättyy") },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedButton(onClick = {
+                val a = QuietHours.parseTime(start)
+                val b = QuietHours.parseTime(end)
+                message = if (a != null && b != null) {
+                    s.quietHours = QuietHours(a, b)
+                    "Ei ilmoituksia klo ${QuietHours.format(a)}–${QuietHours.format(b)}"
+                } else {
+                    "Anna ajat muodossa 22.00"
+                }
+            }) { Text("Tallenna") }
+        }
+        message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(label, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onChange)
     }
 }
 

@@ -59,7 +59,18 @@ class Notifier(private val context: Context) {
     }
 
     private fun applyLockScreenVisibility(builder: Notification.Builder) {
-        builder.setVisibility(Notification.VISIBILITY_PUBLIC)
+        if (context.app.settings.showOnLockScreen) {
+            builder.setVisibility(Notification.VISIBILITY_PUBLIC)
+        } else {
+            builder.setVisibility(Notification.VISIBILITY_PRIVATE)
+            builder.setPublicVersion(
+                Notification.Builder(context, CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_stat_glucose)
+                    .setContentTitle(context.getString(R.string.app_name))
+                    .setContentText("Avaa lukitus nähdäksesi lukeman")
+                    .build(),
+            )
+        }
     }
 
     companion object {

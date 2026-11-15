@@ -11,6 +11,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import fi.libre3ping.llu.LluException
 import java.time.Instant
+import java.time.ZoneId
 
 /**
  * Hakee lukeman LluClientilla ja välittää tuloksen Notifierille. Jokainen
@@ -30,6 +31,13 @@ class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         fun finish(result: String): Result {
             app.settings.recordFetch(System.currentTimeMillis(), result)
             return Result.success()
+        }
+
+        val settings = app.settings
+        if (settings.quietEnabled &&
+            settings.quietHours.contains(scheduledAt.atZone(ZoneId.systemDefault()).toLocalTime())
+        ) {
+            return finish("Hiljainen aika, ei haettu")
         }
 
         val email = app.credentials.email
