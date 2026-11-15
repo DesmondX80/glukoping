@@ -4,33 +4,39 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
-/** Laskee seuraavan tasatunnin ja asettaa tarkan hälytyksen. */
+/** Laskee seuraavan ilmoitusajan (:00 tai :30) ja asettaa tarkan hälytyksen. */
 object HourlyScheduler {
     const val EXTRA_SCHEDULED_AT = "scheduled_at"
 
+    /** Ilmoitusväli. Ajat tasataan tasatunnista: :00 ja :30. */
+    val INTERVAL: Duration = Duration.ofMinutes(30)
+
     /**
-     * Seuraava tasatunti laitteen aikavyöhykkeessä. ZonedDateTime.plusHours
-     * lisää tunnin aikajanalla, joten kesä- ja talviajan vaihto menee oikein.
+     * Seuraava ilmoitusaika laitteen aikavyöhykkeessä. ZonedDateTime.plus
+     * lisää ajan aikajanalla, joten kesä- ja talviajan vaihto menee oikein.
      */
-    fun nextTopOfHour(now: ZonedDateTime): ZonedDateTime =
-        now.truncatedTo(ChronoUnit.HOURS).plusHours(1)
+    fun nextSlot(now: ZonedDateTime): ZonedDateTime {
+        var t = now.truncatedTo(ChronoUnit.HOURS)
+        while (!t.isAfter(now)) t = t.plus(INTERVAL)
+        return t
+    }
 
-    fun nextTopOfHour(now: Instant, zone: ZoneId): Instant =
-        nextTopOfHour(now.atZone(zone)).toInstant()
+    fun nextSlot(now: Instant, zone: ZoneId): Instant = nextSlot(now.atZone(zone)).toInstant()
 
-    /** Asettaa hälytyksen seuraavalle tasatunnille, tai peruu sen, jos pingi on pois. */
+    /** Asettaa hälytyksen seuraavalle ilmoitusajalle, tai peruu sen, jos pingi on pois. */
     fun schedule(context: Context, now: Instant = Instant.now()) {
         val settings = context.app.settings
         if (!settings.enabled) {
             cancel(context)
             return
         }
-        val at = nextTopOfHour(now, ZoneId.systemDefault())
+        val at = nextSlot(now, ZoneId.systemDefault())
         val alarmManager = context.getSystemService(AlarmManager::class.java)
         try {
             alarmManager.setExactAndAllowWhileIdle(

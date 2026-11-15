@@ -1,6 +1,6 @@
 # Libre3 Ping
 
-Android-sovellus, joka näyttää joka tasatunti ilmoituksen tuoreimmasta
+Android-sovellus, joka näyttää puolen tunnin välein (:00 ja :30) ilmoituksen tuoreimmasta
 Libre 3 -glukoosiarvosta (mmol/l), trendinuolesta ja lukeman iästä. Arvo
 luetaan LibreLinkUp-pilvestä, joten virallinen Libre 3 -sovellus hoitaa
 edelleen sensorin ja hälytykset.
@@ -58,7 +58,7 @@ uudelleen.
    - **Akun optimoinnin ohitus**: suositeltava, koska osa valmistajista
      viivästyttää taustahälytyksiä. Vastaa **Salli**.
 4. Varmista, että **Tuntipingi** on päällä. Tilassa näkyy **Seuraava
-   hälytys** seuraavalle tasatunnille.
+   hälytys** seuraavalle puolelle tai tasatunnille.
 
 Valinnaiset asetukset:
 
@@ -78,14 +78,14 @@ Valinnaiset asetukset:
 | Vanha lukema (10 min tai yli) | `Ei tuoretta lukemaa` | `Viimeisin 6,4 mmol/l klo 13.42` |
 | Haku epäonnistui | `Verensokerin haku epäonnistui` | Lyhyt syy |
 
-Jokainen tasatunti tuottaa ilmoituksen (paitsi hiljaisena aikana). Vanhaa
+Jokainen ilmoitusaika (:00 ja :30) tuottaa ilmoituksen (paitsi hiljaisena aikana). Vanhaa
 arvoa ei koskaan näytetä tuoreena.
 
 ## Vianetsintä
 
 | Ilmoitus / tila | Mitä tehdä |
 |---|---|
-| Ei verkkoyhteyttä | Sovellus yrittää uudelleen 10 min yli tasan asti. Tarkista verkko. |
+| Ei verkkoyhteyttä | Sovellus yrittää uudelleen 10 min ilmoitusajan jälkeen. Tarkista verkko. |
 | Väärä sähköposti tai salasana | Korjaa tunnukset ja paina **Testaa yhteys**. Sovellus ei yritä itse uudelleen, jottei tili lukitu. |
 | Avaa LibreLinkUp ja hyväksy ehdot | Avaa LibreLinkUp, hyväksy ehdot ja aja **Testaa yhteys**. |
 | API-versio vanhentunut | Nosta API-versiota lisäasetuksista. |
@@ -96,10 +96,10 @@ arvoa ei koskaan näytetä tuoreena.
 Tarkistukset adb:llä:
 
 ```
-# Sovelluksen seuraava hälytys (pitää olla seuraavalla tasatunnilla)
+# Sovelluksen seuraava hälytys (pitää olla seuraavalla :00 tai :30)
 adb shell dumpsys alarm | grep -A3 fi.libre3ping
 
-# Doze-testi: pakota laite lepotilaan; ilmoituksen pitää silti tulla tasatunnilla
+# Doze-testi: pakota laite lepotilaan; ilmoituksen pitää silti tulla ajallaan
 adb shell dumpsys deviceidle force-idle
 # Takaisin normaaliksi
 adb shell dumpsys deviceidle unforce
@@ -114,9 +114,9 @@ akkuasetuksista. Valmistajakohtaiset ohjeet: <https://dontkillmyapp.com>.
 
 ## Hyväksymisajo (24 h)
 
-- [ ] 24 tunnin ajossa (näyttö pois, ei laturissa) tulee 24 ilmoitusta, jokainen 60 s sisällä tasatunnista
+- [ ] 24 tunnin ajossa (näyttö pois, ei laturissa) tulee 48 ilmoitusta, jokainen 60 s sisällä ilmoitusajasta (:00 tai :30)
 - [ ] Ilmoituksen arvo on sama kuin LibreLinkUp-sovelluksessa samalla minuutilla
-- [ ] Uudelleenkäynnistyksen jälkeen seuraava tasatunnin ilmoitus tulee avaamatta sovellusta
+- [ ] Uudelleenkäynnistyksen jälkeen seuraava ilmoitus tulee avaamatta sovellusta
 - [ ] Lentotilassa tulee virheilmoitus, ei vanhaa arvoa
 - [ ] **Testaa yhteys** palauttaa arvon 5 sekunnissa
 - [ ] Tunnuksia, tokenia tai arvoja ei löydy logcatista eikä reposta
@@ -134,7 +134,7 @@ akkuasetuksista. Valmistajakohtaiset ohjeet: <https://dontkillmyapp.com>.
 |---|---|
 | `LluClient`, `LluParser` | LibreLinkUp-kutsut, otsakkeet, alueohjaus, jäsennys |
 | `CredentialStore` | Salatut tunnukset ja istunto |
-| `HourlyScheduler` | Seuraava tasatunti ja tarkka hälytys |
+| `HourlyScheduler` | Seuraava ilmoitusaika (:00 tai :30) ja tarkka hälytys |
 | `AlarmReceiver` | Ajastaa ensin seuraavan hälytyksen, sitten käynnistää haun |
 | `RescheduleReceiver` | Uudelleenajastus käynnistyksen, kellon tai aikavyöhykkeen muutoksen ja päivityksen jälkeen |
 | `FetchWorker`, `HourlyFetch` | Haku ja virhetaulukko |

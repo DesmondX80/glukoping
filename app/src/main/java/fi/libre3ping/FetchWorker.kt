@@ -15,7 +15,7 @@ import java.time.ZoneId
 
 /**
  * Hakee lukeman LluClientilla ja välittää tuloksen Notifierille. Jokainen
- * tasatunti tuottaa arvon, vanhentuneen lukeman tai virheilmoituksen.
+ * ilmoitusaika (:00 ja :30) tuottaa arvon, vanhentuneen lukeman tai virheilmoituksen.
  *
  * Työllä ei ole NetworkType.CONNECTED -rajoitetta, vaikka speksi sitä
  * ehdotti: rajoitteella työ ei käynnistyisi lainkaan ilman verkkoa, eikä

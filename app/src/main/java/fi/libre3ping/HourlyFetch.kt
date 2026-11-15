@@ -51,7 +51,7 @@ class HourlyFetch(
     private fun failure(e: LluException) = FetchResult.Failure(e.message.orEmpty(), blocking = false, cause = e)
 
     companion object {
-        /** Kuinka kauan tasatunnin jälkeen haku saa vielä yrittää. */
+        /** Kuinka kauan ilmoitusajan jälkeen haku saa vielä yrittää. */
         val GRACE: Duration = Duration.ofMinutes(10)
     }
 }
