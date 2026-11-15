@@ -3,6 +3,7 @@ package fi.libre3ping.llu
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -95,7 +96,8 @@ class LluClient(
         .header("product", "llu.android")
         .header("version", apiVersion())
         .header("content-type", "application/json")
-        .header("accept-encoding", "gzip")
+        // accept-encoding: gzip lisätään OkHttp:n toimesta. Jos otsake asetetaan
+        // käsin, OkHttp ei pura vastausta ja runko on pakattuja tavuja.
         .header("cache-control", "no-cache")
 
     private fun execute(request: Request, isLogin: Boolean): JsonElement {
@@ -115,10 +117,19 @@ class LluClient(
                 throw LluException.Network(e)
             }
             val json = try {
-                Json.parseToJsonElement(text)
+                Json.parseToJsonElement(text).takeIf { it is JsonObject || it is JsonArray }
             } catch (e: Exception) {
+                null
+            }
+            if (json == null) {
                 if (!r.isSuccessful) throw LluException.Http(r.code)
-                throw LluException.Parse("non-json", "vastaus ei ole JSONia")
+                val stage = if (isLogin) "login" else "connections"
+                val type = r.header("content-type")?.substringBefore(';') ?: "?"
+                val encoding = r.header("content-encoding") ?: "-"
+                throw LluException.Parse(
+                    "non-json $stage HTTP ${r.code} content-type=$type content-encoding=$encoding length=${text.length}",
+                    "vastaus ei ole JSONia",
+                )
             }
             if (json is JsonObject) LluParser.checkStatus(json, isLogin)
             if (!r.isSuccessful) throw LluException.Http(r.code)

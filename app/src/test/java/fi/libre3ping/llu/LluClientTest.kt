@@ -171,6 +171,37 @@ class LluClientTest {
     }
 
     @Test
+    fun gzipResponsesAreDecompressed() = runTest {
+        server.enqueue(gzip("login_success.json"))
+        server.enqueue(gzip("connections.json"))
+
+        val reading = client.fetchLatest("a@example.com", "pw")
+
+        assertEquals(6.4, reading.mmol, 0.0001)
+        assertEquals("gzip", server.takeRequest().getHeader("accept-encoding"))
+    }
+
+    @Test
+    fun nonJsonDescribesResponseWithoutBody() = runTest {
+        server.enqueue(
+            MockResponse().setHeader("content-type", "text/html; charset=utf-8").setBody("<html>salainen</html>"),
+        )
+
+        val e = expect<LluException.Parse> { client.fetchLatest("a@example.com", "pw") }
+        assertTrue(e.structure, e.structure.contains("login HTTP 200 content-type=text/html"))
+        assertTrue(!e.structure.contains("salainen"))
+    }
+
+    private fun gzip(name: String): MockResponse {
+        val buffer = okio.Buffer()
+        okio.GzipSink(buffer).use { sink ->
+            val source = okio.Buffer().writeUtf8(fixture(name))
+            sink.write(source, source.size)
+        }
+        return MockResponse().setHeader("content-encoding", "gzip").setBody(buffer)
+    }
+
+    @Test
     fun networkFailure() = runTest {
         server.shutdown()
         expect<LluException.Network> { client.fetchLatest("a@example.com", "pw") }
