@@ -1,6 +1,8 @@
 package fi.libre3ping
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -128,6 +130,7 @@ private fun SettingsScreen(refresh: Int) {
                     scope.launch {
                         testResult = try {
                             val r = app.llu.fetchLatest(email.trim(), password)
+                            if (GlucoseWidget.isActive(context)) GlucoseWidget.showReading(context, r)
                             val arrow = Format.trendArrow(r.trendArrow)?.let { " $it" }.orEmpty()
                             "${Format.mmol(r.mmol)} mmol/l$arrow\nMitattu " +
                                 "${Format.time(r.measuredAt, ZoneId.systemDefault())} · " +
@@ -173,6 +176,9 @@ private fun SettingsScreen(refresh: Int) {
         key(refresh) { PermissionsSection(context) }
 
         HorizontalDivider()
+        key(refresh) { WidgetSection(context) }
+
+        HorizontalDivider()
         DisplaySection(context)
 
         HorizontalDivider()
@@ -187,6 +193,25 @@ private fun SettingsScreen(refresh: Int) {
         OutlinedButton(onClick = { app.settings.apiVersion = apiVersion; testResult = "Tallennettu" }) {
             Text("Tallenna API-versio")
         }
+    }
+}
+
+@Composable
+private fun WidgetSection(context: Context) {
+    val manager = context.getSystemService(AppWidgetManager::class.java)
+    val active = GlucoseWidget.isActive(context)
+    Text("Widget", style = MaterialTheme.typography.titleMedium)
+    Text(
+        if (active) {
+            "Widget on näytöllä: lukema näkyy siinä, eikä ilmoituksia näytetä."
+        } else {
+            "Widget näyttää uusimman lukeman kotinäytöllä. Kun widget on näytöllä, ilmoituksia ei näytetä."
+        },
+    )
+    if (!active && manager.isRequestPinAppWidgetSupported) {
+        OutlinedButton(onClick = {
+            manager.requestPinAppWidget(ComponentName(context, GlucoseWidget::class.java), null, null)
+        }) { Text("Lisää widget") }
     }
 }
 
