@@ -23,7 +23,10 @@ tallenna historiaa. Se asennetaan sivulatauksena yhdelle käyttäjälle.
 
 ### Suoraan puhelimessa
 
-1. Lataa `.apk`-tiedosto puhelimeen.
+1. Lataa `.apk`-tiedosto puhelimeen. Valmis APK löytyy GitHubista:
+   **Actions → Testit ja APK →** haluttu ajo **→ Artifacts →
+   `libre3ping-debug-…`** (vaatii kirjautumisen). Lataus on zip-tiedosto,
+   jonka sisällä on `app-debug.apk`.
 2. Avaa tiedosto. Android kysyy luvan asentaa tuntemattomia sovelluksia:
    salli se sille sovellukselle, jolla avasit tiedoston (esim. Tiedostot tai
    selain), ja palaa asennukseen.
@@ -211,6 +214,10 @@ akkuasetuksista. Valmistajakohtaiset ohjeet: <https://dontkillmyapp.com>.
   coroutines. minSdk 33.
 - Yksikkötestit: `./gradlew test` (MockWebServer ja anonymisoidut fixturet
   hakemistossa `app/src/test/resources/llu/`).
+- CI (`.github/workflows/build.yml`) ajaa testit ja rakentaa debug-APK:n
+  jokaisesta pushista. Ajon tila näkyy myös PR:ssä. APK on ajon
+  artefakteissa 30 päivää, ja se on allekirjoitettu samalla
+  `app/debug.keystore`-avaimella kuin paikalliset buildit.
 - Tunnukset salataan Android Keystoren AES-256-GCM-avaimella
   (`CredentialStore`). Niitä ei tallenneta repoon, testeihin eikä lokeihin.
 
