@@ -59,9 +59,27 @@ object LluParser {
             }
             STATUS_BAD_CREDENTIALS ->
                 if (isLogin) throw LluException.InvalidCredentials() else throw LluException.Unauthorized()
-            STATUS_VERSION -> throw LluException.VersionRejected()
+            STATUS_VERSION -> throw LluException.VersionRejected(
+                json.obj("data")?.str("minimumVersion")?.trim()?.takeIf(::isVersion),
+            )
             else -> throw LluException.Parse(structureOf(json), "status $status")
         }
+    }
+
+    private val VERSION_PATTERN = Regex("""^\d{1,4}(\.\d{1,4}){1,3}$""")
+
+    /** Kelpaako merkkijono API-versioksi (esim. "4.17.0"). */
+    fun isVersion(s: String): Boolean = VERSION_PATTERN.matches(s)
+
+    /** Vertaa versioita numeroittain: "4.10.0" > "4.9.9". Puuttuva osa on 0. */
+    fun compareVersions(a: String, b: String): Int {
+        val pa = a.split('.').map { it.toIntOrNull() ?: 0 }
+        val pb = b.split('.').map { it.toIntOrNull() ?: 0 }
+        for (i in 0 until maxOf(pa.size, pb.size)) {
+            val c = pa.getOrElse(i) { 0 }.compareTo(pb.getOrElse(i) { 0 })
+            if (c != 0) return c
+        }
+        return 0
     }
 
     fun parseLogin(json: JsonElement): LoginOutcome {

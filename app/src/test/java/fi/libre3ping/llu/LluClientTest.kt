@@ -18,6 +18,7 @@ class LluClientTest {
     private lateinit var server: MockWebServer
     private lateinit var session: InMemorySessionStore
     private lateinit var client: LluClient
+    private var version = "4.16.0"
 
     @Before
     fun setUp() {
@@ -27,9 +28,10 @@ class LluClientTest {
         client = LluClient(
             http = OkHttpClient(),
             session = session,
-            apiVersion = { "4.16.0" },
+            apiVersion = { version },
             defaultBaseUrl = server.url("/").toString().trimEnd('/'),
             regionBaseUrl = { region -> server.url("/$region").toString().trimEnd('/') },
+            onVersionUpgrade = { version = it },
         )
     }
 
@@ -148,9 +150,43 @@ class LluClientTest {
     }
 
     @Test
-    fun versionRejected() = runTest {
+    fun versionRejectedAdoptsMinimumVersionAndRetriesOnce() = runTest {
+        server.enqueue(ok("version_rejected.json"))
+        server.enqueue(ok("login_success.json"))
+        server.enqueue(ok("connections.json"))
+
+        val reading = client.fetchLatest("a@example.com", "pw")
+
+        assertEquals(6.4, reading.mmol, 0.0001)
+        assertEquals("4.17.0", version)
+        assertEquals("4.16.0", server.takeRequest(1, TimeUnit.SECONDS)!!.getHeader("version"))
+        assertEquals("4.17.0", server.takeRequest(1, TimeUnit.SECONDS)!!.getHeader("version"))
+    }
+
+    @Test
+    fun versionRejectedTwiceFails() = runTest {
+        server.enqueue(ok("version_rejected.json"))
+        server.enqueue(ok("version_rejected.json"))
+        val e = expect<LluException.VersionRejected> { client.fetchLatest("a@example.com", "pw") }
+        assertEquals("4.17.0", e.minimumVersion)
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun versionRejectedWithoutMinimumDoesNotRetry() = runTest {
+        server.enqueue(ok("version_rejected_no_minimum.json"))
+        val e = expect<LluException.VersionRejected> { client.fetchLatest("a@example.com", "pw") }
+        assertNull(e.minimumVersion)
+        assertEquals("4.16.0", version)
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun versionRejectedWithNotNewerMinimumDoesNotRetry() = runTest {
+        version = "4.17.0"
         server.enqueue(ok("version_rejected.json"))
         expect<LluException.VersionRejected> { client.fetchLatest("a@example.com", "pw") }
+        assertEquals(1, server.requestCount)
     }
 
     @Test

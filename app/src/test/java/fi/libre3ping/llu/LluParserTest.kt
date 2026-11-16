@@ -3,6 +3,7 @@ package fi.libre3ping.llu
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 
@@ -43,5 +44,38 @@ class LluParserTest {
         )
         assertNull(r.trendArrow)
         assertEquals(5.0, r.mmol, 0.0001)
+    }
+
+    private fun versionRejected(body: String): LluException.VersionRejected = try {
+        LluParser.checkStatus(Json.parseToJsonElement(body) as kotlinx.serialization.json.JsonObject, isLogin = true)
+        throw AssertionError("ei heittänyt")
+    } catch (e: LluException.VersionRejected) {
+        e
+    }
+
+    @Test
+    fun versionRejectedCarriesValidMinimumVersion() {
+        assertEquals("4.17.0", versionRejected("""{"status":920,"data":{"minimumVersion":"4.17.0"}}""").minimumVersion)
+        assertNull(versionRejected("""{"status":920}""").minimumVersion)
+        assertNull(versionRejected("""{"status":920,"data":{"minimumVersion":"uusin"}}""").minimumVersion)
+        assertNull(versionRejected("""{"status":920,"data":{"minimumVersion":4.17}}""").minimumVersion)
+    }
+
+    @Test
+    fun versionRejectedMessageNamesMinimumVersion() {
+        assertEquals(
+            "API-versio vanhentunut, vaaditaan 4.17.0. Vaihda se asetuksista",
+            LluException.VersionRejected("4.17.0").message,
+        )
+    }
+
+    @Test
+    fun compareVersionsIsNumeric() {
+        assertTrue(LluParser.compareVersions("4.10.0", "4.9.9") > 0)
+        assertTrue(LluParser.compareVersions("4.16.0", "4.17.0") < 0)
+        assertEquals(0, LluParser.compareVersions("4.17", "4.17.0"))
+        assertTrue(LluParser.isVersion("4.17.0"))
+        assertTrue(!LluParser.isVersion("4"))
+        assertTrue(!LluParser.isVersion("4.17.0-beta"))
     }
 }
