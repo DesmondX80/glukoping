@@ -1,4 +1,4 @@
-# Libre3 Ping
+# Glukoping
 
 Android-sovellus, joka näyttää valitun välin mukaan (oletus 30 min: :00 ja :30) ilmoituksen tuoreimmasta
 Libre 3 -glukoosiarvosta (mmol/l), trendinuolesta ja lukeman iästä. Arvo
@@ -81,7 +81,7 @@ ole salainen.
 
 Sovelluksessa on kolme välilehteä: **Tila**, **Asetukset** ja **Luvat**.
 
-1. Avaa **Libre3 Ping** (kuvakkeessa vihreä pisara ja signaaliaallot).
+1. Avaa **Glukoping** (kuvakkeessa vihreä pisara ja signaaliaallot).
 2. Syötä **Asetukset**-välilehdellä LibreLinkUp-sähköposti ja -salasana ja
    paina **Testaa yhteys**. Arvon pitää täsmätä LibreLinkUp-sovellukseen.
 3. Myönnä **Luvat**-välilehdellä puuttuvat luvat:

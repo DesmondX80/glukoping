@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Libre3 Ping</string>
+    <string name="app_name">Glukoping</string>
     <string name="widget_description">Uusin verensokeriarvo. Kun widget on näytöllä, ilmoituksia ei näytetä.</string>
 </resources>

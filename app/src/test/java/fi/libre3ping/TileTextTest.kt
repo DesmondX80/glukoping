@@ -20,13 +20,13 @@ class TileTextTest {
 
     @Test
     fun noReadingShowsAppName() {
-        assertEquals(TileContent("Libre3 Ping", "Haetaan…", active = false), TileText.render(none, false, true))
+        assertEquals(TileContent("Glukoping", "Haetaan…", active = false), TileText.render(none, false, true))
     }
 
     @Test
     fun lockedHidesValueWhenNotAllowed() {
         val c = TileText.render(fresh, locked = true, showOnLockScreen = false)
-        assertEquals(TileContent("Libre3 Ping", "Avaa lukitus nähdäksesi lukeman", active = false), c)
+        assertEquals(TileContent("Glukoping", "Avaa lukitus nähdäksesi lukeman", active = false), c)
     }
 
     @Test

@@ -9,7 +9,7 @@ data class TileContent(val label: String, val subtitle: String, val active: Bool
  * Puhdas funktio, jotta sen voi testata.
  */
 object TileText {
-    const val APP_NAME = "Libre3 Ping"
+    const val APP_NAME = "Glukoping"
 
     /**
      * [locked] = laite on lukittu. Jos arvoa ei saa näyttää lukitusnäytöllä,

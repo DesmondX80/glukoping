@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Libre3 Ping on yhden käyttäjän sivuladattava Android-sovellus (Kotlin, Compose, minSdk 33). Se hakee tuoreimman Libre 3 -glukoosiarvon epävirallisesta LibreLinkUp-rajapinnasta ja näyttää sen ilmoituksena käyttäjän valitsemin välein (`AppSettings.intervalMinutes`, 1–1440 min, oletus 30 = :00 ja :30). Sovellus ei tee hälytyksiä, ei tulkitse arvoa eikä tallenna historiaa. Käyttäjälle tarkoitetut ohjeet ovat README.md:ssä. Koodi, kommentit, käyttöliittymätekstit ja commit-viestit kirjoitetaan suomeksi.
+Glukoping on yhden käyttäjän sivuladattava Android-sovellus (Kotlin, Compose, minSdk 33). Se hakee tuoreimman Libre 3 -glukoosiarvon epävirallisesta LibreLinkUp-rajapinnasta ja näyttää sen ilmoituksena käyttäjän valitsemin välein (`AppSettings.intervalMinutes`, 1–1440 min, oletus 30 = :00 ja :30). Sovellus ei tee hälytyksiä, ei tulkitse arvoa eikä tallenna historiaa. Käyttäjälle tarkoitetut ohjeet ovat README.md:ssä. Koodi, kommentit, käyttöliittymätekstit ja commit-viestit kirjoitetaan suomeksi.
 
 ## Pelisäännöt
 

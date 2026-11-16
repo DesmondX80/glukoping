@@ -136,7 +136,7 @@ fun SettingsScreen(refresh: Int, onChanged: () -> Unit) {
         Card {
             CardTitle("Lisäasetukset")
             DimText(
-                "API-versio on LibreLinkUp-sovelluksen versio, jona Libre3 Ping esiintyy. " +
+                "API-versio on LibreLinkUp-sovelluksen versio, jona Glukoping esiintyy. " +
                     "Jos LibreLinkUp hylkää version ja kertoo vaaditun version, sovellus vaihtaa sen itse. " +
                     "Muuten kirjoita tähän puhelimesi LibreLinkUp-sovelluksen versio (esim. 4.17.0), " +
                     "tallenna ja paina Testaa yhteys.",
@@ -155,7 +155,7 @@ fun SettingsScreen(refresh: Int, onChanged: () -> Unit) {
 
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         Text(
-            "Libre3 Ping ${info.versionName} (${info.longVersionCode})",
+            "Glukoping ${info.versionName} (${info.longVersionCode})",
             color = Palette.TextDim,
             fontSize = 14.sp,
             modifier = Modifier.align(Alignment.CenterHorizontally),

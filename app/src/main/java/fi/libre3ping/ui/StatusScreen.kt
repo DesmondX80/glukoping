@@ -82,7 +82,7 @@ fun StatusScreen(refresh: Int, onChanged: () -> Unit, openTab: (Tab) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text("Libre3 Ping", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Glukoping", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             PingPill(enabled) {
                 s.enabled = it
                 HourlyScheduler.schedule(context)
