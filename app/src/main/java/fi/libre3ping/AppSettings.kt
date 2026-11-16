@@ -72,6 +72,24 @@ class AppSettings(context: Context) {
         get() = prefs.getString("widget_error", null)
         set(value) = prefs.edit().putString("widget_error", value).apply()
 
+    /** Viimeisin väliin jäänyt ilmoitusaika (epoch ms), 0 jos ei kuittaamatonta. */
+    var missedSlotAt: Long
+        get() = prefs.getLong("missed_slot_at", 0)
+        set(value) = prefs.edit().putLong("missed_slot_at", value).apply()
+
+    /** Väliin jääneiden ilmoitusaikojen määrä edellisen kuittauksen jälkeen. */
+    var missedCount: Int
+        get() = prefs.getInt("missed_count", 0)
+        set(value) = prefs.edit().putInt("missed_count", value).apply()
+
+    fun recordMissed(atMillis: Long) {
+        prefs.edit().putLong("missed_slot_at", atMillis).putInt("missed_count", missedCount + 1).apply()
+    }
+
+    fun clearMissed() {
+        prefs.edit().remove("missed_slot_at").remove("missed_count").apply()
+    }
+
     fun recordFetch(atMillis: Long, result: String) {
         prefs.edit().putLong("last_fetch_at", atMillis).putString("last_result", result).apply()
     }

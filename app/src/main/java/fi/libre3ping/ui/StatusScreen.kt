@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -98,6 +99,18 @@ fun StatusScreen(refresh: Int, onChanged: () -> Unit, openTab: (Tab) -> Unit) {
                     modifier = Modifier.padding(16.dp),
                 )
             }
+        }
+
+        if (s.missedSlotAt > 0) {
+            MissedSlotWarning(
+                at = Instant.ofEpochMilli(s.missedSlotAt),
+                count = s.missedCount,
+                openPermissions = { openTab(Tab.Permissions) },
+                onDismiss = {
+                    s.clearMissed()
+                    onChanged()
+                },
+            )
         }
 
         Card {
@@ -202,6 +215,30 @@ fun StatusScreen(refresh: Int, onChanged: () -> Unit, openTab: (Tab) -> Unit) {
                 onChanged()
             },
         )
+    }
+}
+
+/** Ilmoitusaika jäi väliin, koska hälytys ei lauennut. Ketju on jo palautettu. */
+@Composable
+private fun MissedSlotWarning(at: Instant, count: Int, openPermissions: () -> Unit, onDismiss: () -> Unit) {
+    val time = Format.time(at, ZoneId.systemDefault())
+    val text = if (count > 1) {
+        "$count ilmoitusta jäi väliin, viimeksi klo $time."
+    } else {
+        "Ilmoitus klo $time jäi väliin."
+    }
+    Surface(color = Palette.ErrorContainer, shape = RoundedCornerShape(16.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "$text Ajastus on palautettu. Jos tämä toistuu, tarkista luvat ja puhelimen akunsäästö.",
+                color = Palette.Error,
+                fontSize = 14.sp,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
+                TextButton(onClick = openPermissions) { Text("Luvat", color = Palette.Error) }
+                TextButton(onClick = onDismiss) { Text("Kuittaa", color = Palette.Error, fontWeight = FontWeight.SemiBold) }
+            }
+        }
     }
 }
 
