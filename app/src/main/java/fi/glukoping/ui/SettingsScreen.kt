@@ -1,9 +1,14 @@
 package fi.glukoping.ui
 
+import android.app.PendingIntent
 import android.app.StatusBarManager
 import android.appwidget.AppWidgetManager
-import android.graphics.drawable.Icon
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.drawable.Icon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +27,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -127,7 +133,7 @@ fun SettingsScreen(refresh: Int, onChanged: () -> Unit) {
             testResult?.let { SelectionContainer { Text(it, fontSize = 15.sp, lineHeight = 21.sp) } }
         }
 
-        WidgetCard(refresh)
+        WidgetCard(refresh, onChanged)
 
         TileCard(refresh, onChanged)
 
@@ -175,23 +181,41 @@ fun SettingsScreen(refresh: Int, onChanged: () -> Unit) {
     }
 }
 
+private const val ACTION_WIDGET_PINNED = "fi.glukoping.WIDGET_PINNED"
+
 @Composable
-private fun WidgetCard(@Suppress("UNUSED_PARAMETER") refresh: Int) {
+private fun WidgetCard(@Suppress("UNUSED_PARAMETER") refresh: Int, onChanged: () -> Unit) {
     val context = LocalContext.current
     val manager = context.getSystemService(AppWidgetManager::class.java)
     val active = GlucoseWidget.isActive(context)
+
+    // Kotinäyttö ilmoittaa onnistuneesta lisäyksestä tällä broadcastilla.
+    // Ilman sitä näkymä ei päivittyisi, koska lisäysdialogi ei aina pysäytä aktiviteettia.
+    DisposableEffect(Unit) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) = onChanged()
+        }
+        context.registerReceiver(receiver, IntentFilter(ACTION_WIDGET_PINNED), Context.RECEIVER_NOT_EXPORTED)
+        onDispose { context.unregisterReceiver(receiver) }
+    }
+
     Card {
         CardTitle("Widget")
-        DimText(
-            if (active) {
-                "Widget on näytöllä: lukema näkyy siinä, eikä ilmoituksia näytetä."
-            } else {
-                "Widget näyttää uusimman lukeman kotinäytöllä. Kun widget on näytöllä, ilmoituksia ei näytetä."
-            },
-        )
+        if (active) {
+            AddedText("Widget on lisätty kotinäytölle")
+            DimText("Lukema näkyy widgetissä, eikä ilmoituksia näytetä.")
+        } else {
+            DimText("Widget näyttää uusimman lukeman kotinäytöllä. Kun widget on näytöllä, ilmoituksia ei näytetä.")
+        }
         if (!active && manager.isRequestPinAppWidgetSupported) {
             OutlinedButton(onClick = {
-                manager.requestPinAppWidget(ComponentName(context, GlucoseWidget::class.java), null, null)
+                val callback = PendingIntent.getBroadcast(
+                    context,
+                    0,
+                    Intent(ACTION_WIDGET_PINNED).setPackage(context.packageName),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+                manager.requestPinAppWidget(ComponentName(context, GlucoseWidget::class.java), null, callback)
             }) { Text("Lisää widget") }
         }
     }
@@ -201,15 +225,15 @@ private fun WidgetCard(@Suppress("UNUSED_PARAMETER") refresh: Int) {
 private fun TileCard(@Suppress("UNUSED_PARAMETER") refresh: Int, onChanged: () -> Unit) {
     val context = LocalContext.current
     val added = GlucoseTile.isAdded(context)
+    var notAdded by remember { mutableStateOf(false) }
     Card {
         CardTitle("Pika-asetusruutu")
-        DimText(
-            if (added) {
-                "Ruutu on pika-asetuksissa: se näyttää uusimman lukeman, ja napautus hakee uuden. Ilmoitukset tulevat edelleen."
-            } else {
-                "Pika-asetusruutu näyttää uusimman lukeman ilmoituspaneelissa, ja napautus hakee uuden. Ruutu ei korvaa ilmoituksia."
-            },
-        )
+        if (added) {
+            AddedText("Ruutu on lisätty pika-asetuksiin")
+            DimText("Ruutu näyttää uusimman lukeman, ja napautus hakee uuden. Ilmoitukset tulevat edelleen.")
+        } else {
+            DimText("Pika-asetusruutu näyttää uusimman lukeman ilmoituspaneelissa, ja napautus hakee uuden. Ruutu ei korvaa ilmoituksia.")
+        }
         if (!added) {
             OutlinedButton(onClick = {
                 context.getSystemService(StatusBarManager::class.java).requestAddTileService(
@@ -217,10 +241,28 @@ private fun TileCard(@Suppress("UNUSED_PARAMETER") refresh: Int, onChanged: () -
                     "Verensokeri",
                     Icon.createWithResource(context, R.drawable.ic_stat_glucose),
                     context.mainExecutor,
-                ) { onChanged() }
+                ) { result ->
+                    // onTileAdded voi tulla vasta tuloksen jälkeen, joten tila merkitään tässä.
+                    if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+                        result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
+                    ) {
+                        context.app.settings.tileAdded = true
+                        notAdded = false
+                    } else {
+                        notAdded = true
+                    }
+                    onChanged()
+                }
             }) { Text("Lisää pika-asetusruutu") }
+            if (notAdded) DimText("Ruutua ei lisätty.")
         }
     }
+}
+
+/** Vihreä vahvistusrivi lisätylle widgetille tai ruudulle. */
+@Composable
+private fun AddedText(text: String) {
+    Text("✓ $text", color = Palette.Success, fontSize = 15.sp, fontWeight = FontWeight.Medium)
 }
 
 @Composable

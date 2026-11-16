@@ -149,7 +149,8 @@ akun optimoinnin ohitus kannattaa myöntää.
 ## Widget
 
 Lisää widget **Asetukset**-välilehden kohdasta **Widget → Lisää widget** tai kotinäytön
-widget-valikosta. Kun widget on näytöllä:
+widget-valikosta. Kun widget on lisätty, Widget-kortissa lukee vihreällä
+`✓ Widget on lisätty kotinäytölle`. Kun widget on näytöllä:
 
 - Ilmoituksia ei näytetä. Lukema ja myös virheet näkyvät widgetissä.
 - Widget päivittyy samoina aikoina kuin ilmoitukset (ks. Ilmoitusväli), heti
@@ -170,6 +171,7 @@ Kun widget poistetaan, ilmoitukset palaavat seuraavasta ilmoitusajasta.
 
 Lisää ruutu **Asetukset**-välilehden kohdasta **Pika-asetusruutu → Lisää
 pika-asetusruutu** tai muokkaamalla pika-asetuksia (ruutu *Verensokeri*).
+Lisäyksen jälkeen kortissa lukee vihreällä `✓ Ruutu on lisätty pika-asetuksiin`.
 
 - Ruutu näyttää uusimman lukeman, trendinuolen ja mittausajan. Vanha lukema
   näkyy himmennettynä tekstillä `Ei tuore · klo 14.59`, kuten widgetissä.
