@@ -22,7 +22,7 @@ Glukoping on yhden käyttäjän sivuladattava Android-sovellus (Kotlin, Compose,
 
 Kehitys tehdään WSL:ssä. adb on Windowsin puolella polussa `/mnt/c/platform-tools/adb.exe` (ei PATHissa). Android SDK on kansiossa `~/android-sdk` (`local.properties`). Jos `installDebug` ei löydä laitetta, asenna APK suoraan komennolla `/mnt/c/platform-tools/adb.exe install -r app/build/outputs/apk/debug/app-debug.apk`. README:n Vianetsintä-osiossa on adb-tarkistukset (`dumpsys alarm`, Doze-testi, `logcat -s FetchWorker`).
 
-GitHub Actions (`.github/workflows/build.yml`) ajaa `./gradlew test` ja `assembleDebug` jokaisesta pushista ja tallentaa APK:n artefaktiksi.
+GitHub Actions (`.github/workflows/build.yml`) ajaa `./gradlew test` ja `assembleDebug` jokaisesta pushista ja tallentaa APK:n artefaktiksi. Mainissa se tekee lisäksi GitHub-releasen `v<versionName>` APK:n kanssa, jos sitä ei vielä ole. Releasea ei päivitetä saman version uusista pusheista.
 
 Kaikki buildit allekirjoitetaan repoon tallennetulla debug-avaimella `app/debug.keystore`, joka on tarkoituksella poikkeus `.gitignore`n `*.keystore`-säännöstä. Älä poista avainta äläkä vaihda sitä, koska muuten päivitys ei mene vanhan asennuksen päälle.
 

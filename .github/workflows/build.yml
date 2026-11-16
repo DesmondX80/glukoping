@@ -1,5 +1,6 @@
 # Ajaa yksikkötestit ja rakentaa debug-APK:n jokaisesta pushista.
 # Push-ajon tila näkyy myös PR:ssä, joten erillistä pull_request-ajoa ei tarvita.
+# Mainissa uudesta versionNamesta tehdään GitHub-release (tagi v<versionName>), jossa on APK.
 name: Testit ja APK
 
 on:
@@ -9,6 +10,9 @@ on:
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -38,6 +42,25 @@ jobs:
           name: glukoping-debug-${{ github.sha }}
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+
+      # Release vain kerran versiota kohden: jos v<versionName> on jo olemassa,
+      # mitään ei tehdä. Versio nostetaan app/build.gradle.kts:ssä.
+      - name: Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          test -n "$version"
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "Release v$version on jo olemassa"
+            exit 0
+          fi
+          cp app/build/outputs/apk/debug/app-debug.apk "glukoping-$version.apk"
+          gh release create "v$version" "glukoping-$version.apk" \
+            --target "$GITHUB_SHA" \
+            --title "Glukoping $version" \
+            --notes "$(git log -1 --format=%s)"
 
       - uses: actions/upload-artifact@v4
         if: failure()
