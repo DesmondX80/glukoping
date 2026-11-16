@@ -11,5 +11,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "libre3ping"
+rootProject.name = "glukoping"
 include(":app")

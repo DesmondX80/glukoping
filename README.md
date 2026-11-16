@@ -25,7 +25,7 @@ tallenna historiaa. Se asennetaan sivulatauksena yhdelle käyttäjälle.
 
 1. Lataa `.apk`-tiedosto puhelimeen. Valmis APK löytyy GitHubista:
    **Actions → Testit ja APK →** haluttu ajo **→ Artifacts →
-   `libre3ping-debug-…`** (vaatii kirjautumisen). Lataus on zip-tiedosto,
+   `glukoping-debug-…`** (vaatii kirjautumisen). Lataus on zip-tiedosto,
    jonka sisällä on `app-debug.apk`.
 2. Avaa tiedosto. Android kysyy luvan asentaa tuntemattomia sovelluksia:
    salli se sille sovellukselle, jolla avasit tiedoston (esim. Tiedostot tai
@@ -76,6 +76,15 @@ Kaikki buildit allekirjoitetaan repon jaetulla debug-avaimella
 (`app/debug.keystore`), joten päivitys menee aina vanhan päälle riippumatta
 siitä, millä koneella se on rakennettu. Avain on vain sivulatausta varten eikä
 ole salainen.
+
+### Siirtyminen vanhasta Libre3 Ping -versiosta
+
+Versiosta 0.13.0 alkaen sovelluksen tunniste on `fi.glukoping` (aiemmin
+`fi.libre3ping`). Android pitää sitä eri sovelluksena, joten uusi versio ei
+päivity vanhan päälle eikä peri sen tunnuksia tai asetuksia. Poista vanha
+versio (`adb uninstall fi.libre3ping` tai puhelimen asetuksista), asenna
+Glukoping ja tee käyttöönotto alusta. Lisää widget ja pika-asetusruutu
+uudelleen.
 
 ## Käyttöönotto
 
@@ -205,7 +214,7 @@ Tarkistukset adb:llä:
 
 ```
 # Sovelluksen seuraava hälytys (pitää olla seuraava ilmoitusaika)
-adb shell dumpsys alarm | grep -A3 fi.libre3ping
+adb shell dumpsys alarm | grep -A3 fi.glukoping
 
 # Doze-testi: pakota laite lepotilaan; ilmoituksen pitää silti tulla ajallaan
 adb shell dumpsys deviceidle force-idle
@@ -215,7 +224,7 @@ adb shell dumpsys deviceidle unforce
 # Ketjun palautus: pakotettu pysäytys poistaa hälytyksen, sovelluksen
 # avaaminen palauttaa sen (lokiin "Ketju palautettu"). Jos ilmoitusaika ehtii
 # kulua ennen avaamista, Tila-välilehdellä näkyy väliin jäänyt ilmoitus.
-adb shell am force-stop fi.libre3ping
+adb shell am force-stop fi.glukoping
 
 # Sovelluksen lokit (eivät sisällä tunnuksia, tokenia eikä glukoosiarvoja)
 adb logcat -s FetchWorker WatchdogWorker

@@ -5,15 +5,15 @@ plugins {
 }
 
 android {
-    namespace = "fi.libre3ping"
+    namespace = "fi.glukoping"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "fi.libre3ping"
+        applicationId = "fi.glukoping"
         minSdk = 33
         targetSdk = 37
-        versionCode = 16
-        versionName = "0.12.0"
+        versionCode = 17
+        versionName = "0.13.0"
     }
 
     // Jaettu debug-avain: pilvessä ja omalla koneella tehdyt buildit

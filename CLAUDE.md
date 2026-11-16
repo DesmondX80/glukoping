@@ -15,7 +15,7 @@ Glukoping on yhden käyttäjän sivuladattava Android-sovellus (Kotlin, Compose,
 
 ```
 ./gradlew test                                   # kaikki yksikkötestit
-./gradlew :app:testDebugUnitTest --tests 'fi.libre3ping.QuietHoursTest'   # yksi testiluokka
+./gradlew :app:testDebugUnitTest --tests 'fi.glukoping.QuietHoursTest'   # yksi testiluokka
 ./gradlew assembleDebug                          # APK: app/build/outputs/apk/debug/
 ./gradlew installDebug                           # asennus kytkettyyn puhelimeen
 ```
@@ -28,7 +28,7 @@ Kaikki buildit allekirjoitetaan repoon tallennetulla debug-avaimella `app/debug.
 
 ## Arkkitehtuuri
 
-Ajastusketju (`fi.libre3ping`):
+Ajastusketju (`fi.glukoping`):
 
 1. `HourlyScheduler.schedule` laskee seuraavan ilmoitusajan (`nextSlot`: paikallisesta keskiyöstä valitun välin välein aikajanalla, jokainen vuorokausi alkaa klo 0.00). Se asettaa `setExactAndAllowWhileIdle`-hälytyksen, jonka extrana on ilmoitusaika (`EXTRA_SCHEDULED_AT`). Ketju on yksi kerrallaan uudelleen asetettava hälytys, ei toistuva hälytys.
 2. `AlarmReceiver` ajastaa **ensin** seuraavan hälytyksen ja käynnistää vasta sitten haun, jotta ketju ei katkea, vaikka haku kaatuisi. `RescheduleReceiver` palauttaa ketjun käynnistyksen, kellonajan tai aikavyöhykkeen muutoksen ja päivityksen jälkeen. `WatchdogWorker` (jaksollinen 15 min, ja `SettingsActivity.onResume`) ajaa puhtaan `ChainWatch.check`in: kadonnut hälytys (PendingIntent puuttuu) ajastetaan uudelleen, ja jos `nextAlarmAt` on erääntynyt ilman laukeamista (tai yli `MISSED_TOLERANCE` myöhässä), aika kirjataan `AppSettings.missedSlotAt`iin ja näytetään Tila-näkymässä kuittaukseen asti. Siksi sovelluksen avaaminen ei saa ajastaa ketjua sokeasti uudelleen.
@@ -37,16 +37,16 @@ Ajastusketju (`fi.libre3ping`):
 5. Jos `GlucoseWidget` on näytöllä (`isActive`), tulos ja myös virhe menevät widgetiin ilmoituksen sijaan, eikä hiljainen aika estä hakua. Widget tallentaa uusimman lukeman salattuna (`CredentialStore.lastReading`), poistaa sen `onDisabled`issa ja himmentää arvon epätarkalla hälytyksellä, kun lukema vanhenee. `GlucoseTile` (pika-asetusruutu, `AppSettings.tileAdded`) käyttää samaa lukemaa ja `widgetError`ia mutta ei korvaa ilmoitusta. Lukema poistetaan vasta, kun sekä widget että ruutu on poistettu. Ruutu piirretään `onStartListening`issa (paneelin avautuessa), ja teksti tulee `TileText`istä `WidgetText`in päältä.
 6. `Notifier` ja `NotificationText` muodostavat ilmoituksen. Lukema on tuore, jos se on alle 10 minuuttia vanha. Vanhaa arvoa ei koskaan näytetä tuoreena, ja jokainen ilmoitusaika tuottaa jonkin ilmoituksen hiljaista aikaa lukuun ottamatta.
 
-LibreLinkUp (`fi.libre3ping.llu`):
+LibreLinkUp (`fi.glukoping.llu`):
 
 - `LluClient` hoitaa kirjautumisen, alueohjauksen (redirect alueen osoitteeseen, korkeintaan yksi uusi kirjautuminen), yhden uudelleenkirjautumisen 401-vastauksen jälkeen ja account-id-otsakkeen (SHA-256 käyttäjätunnisteesta). API-versio tulee asetuksista (`AppSettings.apiVersion`, oletus `LluClient.DEFAULT_VERSION`). Jos status 920 -vastauksessa on kelvollinen ja nykyistä uudempi `data.minimumVersion`, `LluClient` tallentaa sen `onVersionUpgrade`-kutsulla ja yrittää kerran uudelleen.
 - **Kaikki kenttänimet ja status-koodit ovat tiedostossa `LluParser.kt`**, joten rajapinnan muuttuessa korjaukset tehdään sinne. Onnistumispolku on varmistettu oikeaa rajapintaa vastaan. Virhepolkujen status-koodit (2, 4, 920) perustuvat avoimiin lähteisiin.
 - Virheet ovat `LluException`-alaluokkia (`LluModels.kt`), ja niiden viestit näytetään sellaisenaan käyttäjälle ilmoituksessa.
 - Istunto välitetään `LluSessionStore`-rajapinnan kautta. Tuotannossa toteutus on `CredentialStore` (Keystoren AES-256-GCM, ei EncryptedSharedPreferencesia), testeissä `InMemorySessionStore`.
 
-Käyttöliittymä (`fi.libre3ping.ui`): `SettingsActivity` on ainoa aktiviteetti, jossa on kolme välilehteä (`StatusScreen`, `SettingsScreen`, `PermissionsScreen`). Sovellus on aina tumma (`Theme.kt`, `Palette`). Ikonit ovat vektoridrawableja, koska Material-ikonikirjastoa ei ole riippuvuuksissa. Näkymät lukevat asetukset suoraan `AppSettings`ista, ja ne koostetaan uudelleen `refresh`-laskurin muuttuessa (näkymään palattaessa tai `onChanged`-kutsun jälkeen).
+Käyttöliittymä (`fi.glukoping.ui`): `SettingsActivity` on ainoa aktiviteetti, jossa on kolme välilehteä (`StatusScreen`, `SettingsScreen`, `PermissionsScreen`). Sovellus on aina tumma (`Theme.kt`, `Palette`). Ikonit ovat vektoridrawableja, koska Material-ikonikirjastoa ei ole riippuvuuksissa. Näkymät lukevat asetukset suoraan `AppSettings`ista, ja ne koostetaan uudelleen `refresh`-laskurin muuttuessa (näkymään palattaessa tai `onChanged`-kutsun jälkeen).
 
-Sovelluksen tila: `Libre3PingApp` luo singletonit (`credentials`, `settings`, `llu`), joihin päästään `context.app`-laajennuksella. `AppSettings` sisältää ei-salaiset asetukset ja tilan SharedPreferencesissa. Varmuuskopiointi on estetty.
+Sovelluksen tila: `GlukopingApp` luo singletonit (`credentials`, `settings`, `llu`), joihin päästään `context.app`-laajennuksella. `AppSettings` sisältää ei-salaiset asetukset ja tilan SharedPreferencesissa. Varmuuskopiointi on estetty.
 
 ## Testit
 
