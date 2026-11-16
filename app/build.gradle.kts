@@ -12,8 +12,8 @@ android {
         applicationId = "fi.glukoping"
         minSdk = 33
         targetSdk = 37
-        versionCode = 19
-        versionName = "0.13.2"
+        versionCode = 20
+        versionName = "0.13.3"
     }
 
     // Jaettu debug-avain: pilvessä ja omalla koneella tehdyt buildit

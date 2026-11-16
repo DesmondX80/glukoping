@@ -17,6 +17,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -28,8 +29,12 @@ import fi.glukoping.Permissions
 import fi.glukoping.R
 
 @Composable
-fun PermissionsScreen(@Suppress("UNUSED_PARAMETER") refresh: Int, onChanged: () -> Unit) {
+fun PermissionsScreen(refresh: Int, onChanged: () -> Unit) {
     val context = LocalContext.current
+    // Luvat luetaan järjestelmästä aina refreshin muuttuessa (näkymään palattaessa).
+    val notifications = remember(refresh) { Permissions.notificationsGranted(context) }
+    val exactAlarms = remember(refresh) { Permissions.exactAlarmsAllowed(context) }
+    val battery = remember(refresh) { Permissions.ignoringBatteryOptimizations(context) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) context.startActivity(Permissions.notificationSettings(context))
         onChanged()
@@ -46,19 +51,19 @@ fun PermissionsScreen(@Suppress("UNUSED_PARAMETER") refresh: Int, onChanged: () 
             PermissionRow(
                 "Ilmoitukset",
                 "Ilman tätä ilmoitusta ei näy.",
-                Permissions.notificationsGranted(context),
+                notifications,
             ) { launcher.launch(Manifest.permission.POST_NOTIFICATIONS) }
             HorizontalDivider()
             PermissionRow(
                 "Tarkat hälytykset",
                 "Ilmoitus tulee täsmälleen ilmoitusaikana.",
-                Permissions.exactAlarmsAllowed(context),
+                exactAlarms,
             ) { context.startActivity(Permissions.exactAlarmSettings(context)) }
             HorizontalDivider()
             PermissionRow(
                 "Akun optimoinnin ohitus",
                 "Suositeltava: osa valmistajista viivästyttää taustahälytyksiä.",
-                Permissions.ignoringBatteryOptimizations(context),
+                battery,
             ) { context.startActivity(Permissions.batteryOptimizationRequest(context)) }
         }
     }
