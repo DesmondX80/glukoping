@@ -69,6 +69,11 @@ Sovelluksessa on kolme välilehteä: **Tila**, **Asetukset** ja **Luvat**.
 Tila-välilehdellä näkyvät myös viimeisin haku, lupien tila, widget ja
 hiljainen aika. Ruudun napautus vie asetukseen, jolla sitä muutetaan.
 
+Sovellus tarkistaa noin 15 minuutin välein ja aina avattaessa, että seuraava
+hälytys on asetettu. Jos hälytys on kadonnut (esim. pakotettu pysäytys tai
+valmistajan akunsäästö), se asetetaan uudelleen. Jos ilmoitusaika jäi tämän
+vuoksi väliin, Tila-välilehdellä näkyy varoitus, kunnes painat **Kuittaa**.
+
 Valinnaiset asetukset:
 
 - **Ilmoitusväli**: Tila-välilehden pikavalinnat 15, 30 ja 60 min tai
@@ -82,6 +87,8 @@ Valinnaiset asetukset:
   ja aja yhteystesti.
 - Ääni ja värinä säädetään Androidin ilmoitusasetuksista kanavalle
   *Tuntilukema*.
+
+Asennettu versio näkyy Asetukset-välilehden alareunassa.
 
 ## Ilmoitusväli
 
@@ -138,6 +145,7 @@ arvoa ei koskaan näytetä tuoreena.
 | API-versio vanhentunut | Nosta API-versiota lisäasetuksista. |
 | LibreLinkUp-yhteyttä ei löydy | Hyväksy kutsu LibreLinkUpissa. |
 | Rajapinnan vastaus on muuttunut | Rajapinta on muuttunut. Yhteystesti näyttää vastauksen rakenteen (vain avaimet, ei arvoja); korjaus tehdään tiedostoon `LluParser.kt`. |
+| Tila: "Ilmoitus klo … jäi väliin" | Hälytys ei lauennut, mutta ajastus on jo palautettu. Jos tämä toistuu, myönnä akun optimoinnin ohitus ja salli taustatoiminta valmistajan akkuasetuksista. |
 | Ilmoitusta ei tule lainkaan | Tarkista sovelluksen luvat, akun optimointi ja että Tila-välilehdellä lukee **Päällä**. |
 
 Tarkistukset adb:llä:
@@ -151,8 +159,13 @@ adb shell dumpsys deviceidle force-idle
 # Takaisin normaaliksi
 adb shell dumpsys deviceidle unforce
 
+# Ketjun palautus: pakotettu pysäytys poistaa hälytyksen, sovelluksen
+# avaaminen palauttaa sen (lokiin "Ketju palautettu"). Jos ilmoitusaika ehtii
+# kulua ennen avaamista, Tila-välilehdellä näkyy väliin jäänyt ilmoitus.
+adb shell am force-stop fi.libre3ping
+
 # Sovelluksen lokit (eivät sisällä tunnuksia, tokenia eikä glukoosiarvoja)
-adb logcat -s FetchWorker
+adb logcat -s FetchWorker WatchdogWorker
 ```
 
 Joissakin puhelimissa (esim. Xiaomi, Huawei, OnePlus, Samsung) taustatoiminta
@@ -183,6 +196,7 @@ akkuasetuksista. Valmistajakohtaiset ohjeet: <https://dontkillmyapp.com>.
 | `CredentialStore` | Salatut tunnukset ja istunto |
 | `HourlyScheduler` | Seuraava ilmoitusaika valitulla välillä ja tarkka hälytys |
 | `AlarmReceiver` | Ajastaa ensin seuraavan hälytyksen, sitten käynnistää haun |
+| `ChainWatch`, `WatchdogWorker` | Vahtikoira: palauttaa kadonneen hälytyksen ja kirjaa väliin jääneen ilmoitusajan |
 | `RescheduleReceiver` | Uudelleenajastus käynnistyksen, kellon tai aikavyöhykkeen muutoksen ja päivityksen jälkeen |
 | `FetchWorker`, `HourlyFetch` | Haku ja virhetaulukko |
 | `Notifier`, `NotificationText` | Ilmoituskanava ja sisältö |

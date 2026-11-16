@@ -41,7 +41,6 @@ class SettingsActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         Notifier(this).ensureChannel()
-        HourlyScheduler.schedule(this)
         setContent {
             Libre3Theme { MainScreen(resumeCount.intValue) }
         }
@@ -49,6 +48,8 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Palauttaa katkenneen ketjun ja kirjaa väliin jääneen ilmoitusajan Tila-näkymään.
+        WatchdogWorker.ensure(this)
         resumeCount.intValue++
     }
 }

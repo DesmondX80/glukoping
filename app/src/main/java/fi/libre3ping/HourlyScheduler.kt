@@ -47,6 +47,7 @@ object HourlyScheduler {
             cancel(context)
             return
         }
+        WatchdogWorker.enqueue(context)
         val at = nextSlot(now, ZoneId.systemDefault(), settings.interval)
         val alarmManager = context.getSystemService(AlarmManager::class.java)
         try {
@@ -65,7 +66,17 @@ object HourlyScheduler {
     fun cancel(context: Context) {
         context.getSystemService(AlarmManager::class.java).cancel(pendingIntent(context, 0))
         context.app.settings.nextAlarmAt = 0
+        WatchdogWorker.cancel(context)
     }
+
+    /** Onko hälytyksen PendingIntent järjestelmässä. Jos ei, hälytys ei ole asetettuna. */
+    fun isAlarmPending(context: Context): Boolean =
+        PendingIntent.getBroadcast(
+            context,
+            0,
+            Intent(context, AlarmReceiver::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE,
+        ) != null
 
     fun canScheduleExact(context: Context): Boolean =
         context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
