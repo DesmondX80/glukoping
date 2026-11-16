@@ -30,6 +30,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".FetchNowReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".GlucoseWidget"
             android:exported="false">
             <intent-filter>

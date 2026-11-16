@@ -90,6 +90,11 @@ class AppSettings(context: Context) {
         prefs.edit().remove("missed_slot_at").remove("missed_count").apply()
     }
 
+    /** Käsin pyydetty haku käynnissä; widget näyttää "Haetaan…". */
+    var widgetFetching: Boolean
+        get() = prefs.getBoolean("widget_fetching", false)
+        set(value) = prefs.edit().putBoolean("widget_fetching", value).apply()
+
     fun recordFetch(atMillis: Long, result: String) {
         prefs.edit().putLong("last_fetch_at", atMillis).putString("last_result", result).apply()
     }

@@ -25,10 +25,21 @@ import java.time.ZoneId
  */
 class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = try {
+        fetch()
+    } finally {
+        // "Haetaan…" pois myös silloin, kun haku kaatuu.
+        if (applicationContext.app.settings.widgetFetching) {
+            applicationContext.app.settings.widgetFetching = false
+            GlucoseWidget.refresh(applicationContext)
+        }
+    }
+
+    private suspend fun fetch(): Result {
         val app = applicationContext.app
         val notifier = Notifier(applicationContext)
         val scheduledAt = Instant.ofEpochMilli(inputData.getLong(KEY_SCHEDULED_AT, System.currentTimeMillis()))
+        val manual = inputData.getBoolean(KEY_MANUAL, false)
 
         fun finish(result: String): Result {
             app.settings.recordFetch(System.currentTimeMillis(), result)
@@ -43,9 +54,13 @@ class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             if (widget) GlucoseWidget.showError(applicationContext, reason) else notifier.showError(reason)
 
         val settings = app.settings
-        // Hiljainen aika koskee ilmoituksia. Widget päivittyy silloinkin, koska se ei häiritse.
-        if (!widget && settings.quietEnabled &&
-            settings.quietHours.contains(scheduledAt.atZone(ZoneId.systemDefault()).toLocalTime())
+        // Hiljainen aika koskee ajastettuja ilmoituksia, ei widgetiä eikä käsin pyydettyä hakua.
+        if (settings.quietHours.skipsFetch(
+                scheduledAt.atZone(ZoneId.systemDefault()).toLocalTime(),
+                enabled = settings.quietEnabled,
+                widget = widget,
+                manual = manual,
+            )
         ) {
             return finish("Hiljainen aika, ei haettu")
         }
@@ -86,13 +101,29 @@ class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         private const val TAG = "FetchWorker"
         private const val WORK_NAME = "hourly_fetch"
         const val KEY_SCHEDULED_AT = "scheduled_at"
+        const val KEY_MANUAL = "manual"
 
-        fun enqueue(context: Context, scheduledAt: Long) {
+        /**
+         * Ajastettu haku korvaa käynnissä olevan. Käsin pyydetty haku (Hae nyt)
+         * ei keskeytä käynnissä olevaa, jolloin toistuvat napautukset eivät
+         * käynnistä rinnakkaisia hakuja eivätkä katkaise uudelleenyrityksiä.
+         */
+        fun enqueue(context: Context, scheduledAt: Long, manual: Boolean = false) {
             val request = OneTimeWorkRequestBuilder<FetchWorker>()
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-                .setInputData(workDataOf(KEY_SCHEDULED_AT to scheduledAt))
+                .setInputData(workDataOf(KEY_SCHEDULED_AT to scheduledAt, KEY_MANUAL to manual))
                 .build()
-            WorkManager.getInstance(context).enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.REPLACE, request)
+            val policy = if (manual) ExistingWorkPolicy.KEEP else ExistingWorkPolicy.REPLACE
+            WorkManager.getInstance(context).enqueueUniqueWork(WORK_NAME, policy, request)
+        }
+
+        /** Hae nyt: ilmoituksen painike ja widgetin napautus. Ajastusketju ei muutu. */
+        fun fetchNow(context: Context) {
+            if (GlucoseWidget.isActive(context)) {
+                context.app.settings.widgetFetching = true
+                GlucoseWidget.refresh(context)
+            }
+            enqueue(context, System.currentTimeMillis(), manual = true)
         }
     }
 }

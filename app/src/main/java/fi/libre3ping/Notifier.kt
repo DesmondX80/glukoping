@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.Icon
 import fi.libre3ping.llu.Reading
 import java.time.Instant
 import java.time.ZoneId
@@ -50,6 +51,13 @@ class Notifier(private val context: Context) {
             .setContentTitle(content.title)
             .setContentText(content.text)
             .setContentIntent(tap)
+            .addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(context, R.drawable.ic_refresh),
+                    "Hae nyt",
+                    FetchNowReceiver.pendingIntent(context),
+                ).build(),
+            )
             .setAutoCancel(true)
             .setShowWhen(true)
             .setWhen(System.currentTimeMillis())
