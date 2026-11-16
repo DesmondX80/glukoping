@@ -12,8 +12,8 @@ android {
         applicationId = "fi.libre3ping"
         minSdk = 33
         targetSdk = 37
-        versionCode = 8
-        versionName = "0.6.0"
+        versionCode = 9
+        versionName = "0.6.1"
     }
 
     // Jaettu debug-avain: pilvessä ja omalla koneella tehdyt buildit

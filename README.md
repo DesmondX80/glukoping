@@ -83,6 +83,8 @@ Valinnaiset asetukset:
 - Ääni ja värinä säädetään Androidin ilmoitusasetuksista kanavalle
   *Tuntilukema*.
 
+Asennettu versio näkyy Asetukset-välilehden alareunassa.
+
 ## Ilmoitusväli
 
 Ilmoitusväli kertoo, kuinka usein lukema haetaan ja näytetään: 1–1440
