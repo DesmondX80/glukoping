@@ -117,6 +117,8 @@ widget-valikosta. Kun widget on näytöllä:
 - Widget päivittyy samoina aikoina kuin ilmoitukset (ks. Ilmoitusväli), heti
   lisättäessä ja kun painat **Testaa yhteys**. Hiljainen aika ei koske
   widgetiä.
+- Widgetin napautus hakee uuden lukeman heti (alarivillä lukee `Haetaan…`).
+  Sovellus avataan käynnistimen kuvakkeesta.
 - Kun lukema on 10 minuuttia vanha, arvo himmenee, trendinuoli poistuu ja
   teksti on `Ei tuore · klo 14.59`.
 - Uusin lukema (yksi arvo) tallennetaan salattuna puhelimeen, jotta widget
@@ -125,6 +127,11 @@ widget-valikosta. Kun widget on näytöllä:
 Kun widget poistetaan, ilmoitukset palaavat seuraavasta ilmoitusajasta.
 
 ## Ilmoitukset
+
+Ilmoituksen **Hae nyt** -painike hakee uuden lukeman heti ja korvaa
+ilmoituksen. Ajastetut ilmoitusajat eivät muutu. Hiljainen aika ei estä
+käsin pyydettyä hakua. Jos haku on pysäytetty (väärät tunnukset tai
+hyväksymättömät ehdot), Hae nyt näyttää syyn eikä yritä kirjautua.
 
 | Tilanne | Otsikko | Teksti |
 |---|---|---|
@@ -199,6 +206,7 @@ akkuasetuksista. Valmistajakohtaiset ohjeet: <https://dontkillmyapp.com>.
 | `ChainWatch`, `WatchdogWorker` | Vahtikoira: palauttaa kadonneen hälytyksen ja kirjaa väliin jääneen ilmoitusajan |
 | `RescheduleReceiver` | Uudelleenajastus käynnistyksen, kellon tai aikavyöhykkeen muutoksen ja päivityksen jälkeen |
 | `FetchWorker`, `HourlyFetch` | Haku ja virhetaulukko |
+| `FetchNowReceiver` | Hae nyt: ilmoituksen painike ja widgetin napautus |
 | `Notifier`, `NotificationText` | Ilmoituskanava ja sisältö |
 | `GlucoseWidget`, `WidgetText` | Kotinäytön widget; korvaa ilmoitukset, kun se on näytöllä |
 | `SettingsActivity`, `ui/` | Tumma käyttöliittymä: Tila, Asetukset ja Luvat |
