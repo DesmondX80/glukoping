@@ -142,7 +142,12 @@ fun SettingsScreen(refresh: Int, onChanged: () -> Unit) {
         }
 
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
-        DimText("Libre3 Ping ${info.versionName} (${info.longVersionCode})")
+        Text(
+            "Libre3 Ping ${info.versionName} (${info.longVersionCode})",
+            color = Palette.TextDim,
+            fontSize = 14.sp,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
     }
 
     if (showIntervalDialog) {
