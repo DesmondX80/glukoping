@@ -37,7 +37,7 @@ Ajastusketju (`fi.libre3ping`):
 
 LibreLinkUp (`fi.libre3ping.llu`):
 
-- `LluClient` hoitaa kirjautumisen, alueohjauksen (redirect alueen osoitteeseen, korkeintaan yksi uusi kirjautuminen), yhden uudelleenkirjautumisen 401-vastauksen jälkeen ja account-id-otsakkeen (SHA-256 käyttäjätunnisteesta). API-versio tulee asetuksista (`AppSettings.apiVersion`, oletus `LluClient.DEFAULT_VERSION`).
+- `LluClient` hoitaa kirjautumisen, alueohjauksen (redirect alueen osoitteeseen, korkeintaan yksi uusi kirjautuminen), yhden uudelleenkirjautumisen 401-vastauksen jälkeen ja account-id-otsakkeen (SHA-256 käyttäjätunnisteesta). API-versio tulee asetuksista (`AppSettings.apiVersion`, oletus `LluClient.DEFAULT_VERSION`). Jos status 920 -vastauksessa on kelvollinen ja nykyistä uudempi `data.minimumVersion`, `LluClient` tallentaa sen `onVersionUpgrade`-kutsulla ja yrittää kerran uudelleen.
 - **Kaikki kenttänimet ja status-koodit ovat tiedostossa `LluParser.kt`**, joten rajapinnan muuttuessa korjaukset tehdään sinne. Onnistumispolku on varmistettu oikeaa rajapintaa vastaan. Virhepolkujen status-koodit (2, 4, 920) perustuvat avoimiin lähteisiin.
 - Virheet ovat `LluException`-alaluokkia (`LluModels.kt`), ja niiden viestit näytetään sellaisenaan käyttäjälle ilmoituksessa.
 - Istunto välitetään `LluSessionStore`-rajapinnan kautta. Tuotannossa toteutus on `CredentialStore` (Keystoren AES-256-GCM, ei EncryptedSharedPreferencesia), testeissä `InMemorySessionStore`.

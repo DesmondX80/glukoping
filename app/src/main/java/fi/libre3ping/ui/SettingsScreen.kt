@@ -135,6 +135,12 @@ fun SettingsScreen(refresh: Int, onChanged: () -> Unit) {
 
         Card {
             CardTitle("Lisäasetukset")
+            DimText(
+                "API-versio on LibreLinkUp-sovelluksen versio, jona Libre3 Ping esiintyy. " +
+                    "Jos LibreLinkUp hylkää version ja kertoo vaaditun version, sovellus vaihtaa sen itse. " +
+                    "Muuten kirjoita tähän puhelimesi LibreLinkUp-sovelluksen versio (esim. 4.17.0), " +
+                    "tallenna ja paina Testaa yhteys.",
+            )
             OutlinedTextField(
                 value = apiVersion,
                 onValueChange = { apiVersion = it },

@@ -82,9 +82,11 @@ Valinnaiset asetukset:
   näkyä lukitusnäytöllä.
 - **Hiljainen aika** (Asetukset): ei ilmoituksia annettuna aikana (esim.
   22.00–7.00).
-- **API-versio** (Asetukset → Lisäasetukset): jos ilmoitus sanoo "API-versio
-  vanhentunut", nosta tämä LibreLinkUp-sovelluksen versioon (esim. `4.17.0`)
-  ja aja yhteystesti.
+- **API-versio** (Asetukset → Lisäasetukset): versio, jona sovellus esiintyy
+  LibreLinkUpille. Jos LibreLinkUp hylkää version ja kertoo vaaditun version,
+  sovellus vaihtaa sen itse ja yrittää kerran uudelleen. Jos ilmoitus silti
+  sanoo "API-versio vanhentunut", kirjoita tähän LibreLinkUp-sovelluksen
+  versio (esim. `4.17.0`) ja aja yhteystesti.
 - Ääni ja värinä säädetään Androidin ilmoitusasetuksista kanavalle
   *Tuntilukema*.
 
@@ -163,7 +165,8 @@ arvoa ei koskaan näytetä tuoreena.
 | Ei verkkoyhteyttä | Sovellus yrittää uudelleen 10 min ilmoitusajan jälkeen (lyhyemmällä ilmoitusvälillä välin loppuun asti). Tarkista verkko. |
 | Väärä sähköposti tai salasana | Korjaa tunnukset ja paina **Testaa yhteys**. Sovellus ei yritä itse uudelleen, jottei tili lukitu. |
 | Avaa LibreLinkUp ja hyväksy ehdot | Avaa LibreLinkUp, hyväksy ehdot ja aja **Testaa yhteys**. |
-| API-versio vanhentunut | Nosta API-versiota lisäasetuksista. |
+| API-versio vanhentunut, vaaditaan 4.17.0 | Sovellus yritti jo vaihtaa version itse, mutta LibreLinkUp hylkäsi senkin. Kirjoita lisäasetuksiin puhelimesi LibreLinkUp-sovelluksen versio ja paina **Testaa yhteys**. |
+| API-versio vanhentunut (ilman versionumeroa) | LibreLinkUp ei kertonut vaadittua versiota. Kirjoita lisäasetuksiin puhelimesi LibreLinkUp-sovelluksen versio (Androidin asetukset → Sovellukset → LibreLinkUp) ja paina **Testaa yhteys**. |
 | LibreLinkUp-yhteyttä ei löydy | Hyväksy kutsu LibreLinkUpissa. |
 | Rajapinnan vastaus on muuttunut | Rajapinta on muuttunut. Yhteystesti näyttää vastauksen rakenteen (vain avaimet, ei arvoja); korjaus tehdään tiedostoon `LluParser.kt`. |
 | Tila: "Ilmoitus klo … jäi väliin" | Hälytys ei lauennut, mutta ajastus on jo palautettu. Jos tämä toistuu, myönnä akun optimoinnin ohitus ja salli taustatoiminta valmistajan akkuasetuksista. |
