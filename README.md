@@ -152,6 +152,8 @@ widget-valikosta. Kun widget on näytöllä:
   teksti on `Ei tuore · klo 14.59`.
 - Uusin lukema (yksi arvo) tallennetaan salattuna puhelimeen, jotta widget
   voidaan piirtää uudelleen. Se poistetaan, kun viimeinen widget poistetaan.
+- Tummassa teemassa widgetin tausta on tumma turkoosi (`#001918`). Vaaleassa
+  teemassa se seuraa puhelimen järjestelmävärejä.
 
 Kun widget poistetaan, ilmoitukset palaavat seuraavasta ilmoitusajasta.
 
