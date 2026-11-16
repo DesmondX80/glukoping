@@ -126,6 +126,20 @@ widget-valikosta. Kun widget on näytöllä:
 
 Kun widget poistetaan, ilmoitukset palaavat seuraavasta ilmoitusajasta.
 
+## Pika-asetusruutu
+
+Lisää ruutu **Asetukset**-välilehden kohdasta **Pika-asetusruutu → Lisää
+pika-asetusruutu** tai muokkaamalla pika-asetuksia (ruutu *Verensokeri*).
+
+- Ruutu näyttää uusimman lukeman, trendinuolen ja mittausajan. Vanha lukema
+  näkyy himmennettynä tekstillä `Ei tuore · klo 14.59`, kuten widgetissä.
+- Napautus hakee uuden lukeman (Hae nyt).
+- Ruutu **ei** korvaa ilmoituksia. Se päivittyy samoista hauista.
+- Jos **Näytä arvo lukitusnäytöllä** on pois päältä, lukitulla laitteella
+  ruutu näyttää vain `Avaa lukitus nähdäksesi lukeman`.
+- Uusin lukema tallennetaan salattuna samoin kuin widgetille. Se poistetaan,
+  kun sekä ruutu että viimeinen widget on poistettu.
+
 ## Ilmoitukset
 
 Ilmoituksen **Hae nyt** -painike hakee uuden lukeman heti ja korvaa
@@ -206,6 +220,7 @@ akkuasetuksista. Valmistajakohtaiset ohjeet: <https://dontkillmyapp.com>.
 | `ChainWatch`, `WatchdogWorker` | Vahtikoira: palauttaa kadonneen hälytyksen ja kirjaa väliin jääneen ilmoitusajan |
 | `RescheduleReceiver` | Uudelleenajastus käynnistyksen, kellon tai aikavyöhykkeen muutoksen ja päivityksen jälkeen |
 | `FetchWorker`, `HourlyFetch` | Haku ja virhetaulukko |
+| `GlucoseTile`, `TileText` | Pika-asetusruutu; ei korvaa ilmoituksia |
 | `FetchNowReceiver` | Hae nyt: ilmoituksen painike ja widgetin napautus |
 | `Notifier`, `NotificationText` | Ilmoituskanava ja sisältö |
 | `GlucoseWidget`, `WidgetText` | Kotinäytön widget; korvaa ilmoitukset, kun se on näytöllä |
