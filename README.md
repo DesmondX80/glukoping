@@ -57,7 +57,7 @@ ole salainen.
 
 Sovelluksessa on kolme välilehteä: **Tila**, **Asetukset** ja **Luvat**.
 
-1. Avaa **Libre3 Ping**.
+1. Avaa **Libre3 Ping** (kuvakkeessa vihreä pisara ja signaaliaallot).
 2. Syötä **Asetukset**-välilehdellä LibreLinkUp-sähköposti ja -salasana ja
    paina **Testaa yhteys**. Arvon pitää täsmätä LibreLinkUp-sovellukseen.
 3. Myönnä **Luvat**-välilehdellä puuttuvat luvat:
