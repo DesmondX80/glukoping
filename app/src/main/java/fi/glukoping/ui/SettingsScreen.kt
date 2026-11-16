@@ -184,10 +184,11 @@ fun SettingsScreen(refresh: Int, onChanged: () -> Unit) {
 private const val ACTION_WIDGET_PINNED = "fi.glukoping.WIDGET_PINNED"
 
 @Composable
-private fun WidgetCard(@Suppress("UNUSED_PARAMETER") refresh: Int, onChanged: () -> Unit) {
+private fun WidgetCard(refresh: Int, onChanged: () -> Unit) {
     val context = LocalContext.current
     val manager = context.getSystemService(AppWidgetManager::class.java)
-    val active = GlucoseWidget.isActive(context)
+    // refresh luetaan, jotta kortti piirtyy uudelleen: Compose ohittaa käyttämättömät parametrit.
+    val active = remember(refresh) { GlucoseWidget.isActive(context) }
 
     // Kotinäyttö ilmoittaa onnistuneesta lisäyksestä tällä broadcastilla.
     // Ilman sitä näkymä ei päivittyisi, koska lisäysdialogi ei aina pysäytä aktiviteettia.
@@ -222,9 +223,9 @@ private fun WidgetCard(@Suppress("UNUSED_PARAMETER") refresh: Int, onChanged: ()
 }
 
 @Composable
-private fun TileCard(@Suppress("UNUSED_PARAMETER") refresh: Int, onChanged: () -> Unit) {
+private fun TileCard(refresh: Int, onChanged: () -> Unit) {
     val context = LocalContext.current
-    val added = GlucoseTile.isAdded(context)
+    val added = remember(refresh) { GlucoseTile.isAdded(context) }
     var notAdded by remember { mutableStateOf(false) }
     Card {
         CardTitle("Pika-asetusruutu")
