@@ -42,4 +42,14 @@ class QuietHoursTest {
         assertNull(QuietHours.parseTime("klo 7"))
         assertEquals("7.05", QuietHours.format(t("07:05")))
     }
+
+    @Test
+    fun skipsOnlyScheduledNotificationFetch() {
+        val q = QuietHours(t("22:00"), t("07:00"))
+        assertTrue(q.skipsFetch(t("23:00"), enabled = true, widget = false, manual = false))
+        assertFalse(q.skipsFetch(t("23:00"), enabled = false, widget = false, manual = false))
+        assertFalse(q.skipsFetch(t("23:00"), enabled = true, widget = true, manual = false))
+        assertFalse(q.skipsFetch(t("23:00"), enabled = true, widget = false, manual = true))
+        assertFalse(q.skipsFetch(t("12:00"), enabled = true, widget = false, manual = false))
+    }
 }

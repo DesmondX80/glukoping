@@ -43,4 +43,12 @@ class WidgetTextTest {
             WidgetText.render(null, "Väärä sähköposti tai salasana", measured, zone),
         )
     }
+
+    @Test
+    fun fetchingKeepsValueAndFreshness() {
+        val fresh = WidgetText.render(reading(), null, measured.plusSeconds(60), zone, fetching = true)
+        assertEquals(WidgetContent("6,4 →", "Haetaan…", fresh = true), fresh)
+        val stale = WidgetText.render(reading(), "Ei verkkoyhteyttä", measured.plusSeconds(60), zone, fetching = true)
+        assertEquals(WidgetContent("6,4", "Haetaan…", fresh = false), stale)
+    }
 }

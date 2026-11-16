@@ -11,6 +11,14 @@ data class QuietHours(val start: LocalTime, val end: LocalTime) {
         else -> time >= start || time < end
     }
 
+    /**
+     * Jätetäänkö haku tekemättä hiljaisen ajan vuoksi. Hiljainen aika koskee
+     * vain ajastettuja ilmoituksia: widget ei häiritse, ja käsin pyydetty haku
+     * on käyttäjän oma valinta.
+     */
+    fun skipsFetch(time: LocalTime, enabled: Boolean, widget: Boolean, manual: Boolean): Boolean =
+        enabled && !widget && !manual && contains(time)
+
     companion object {
         private val PATTERN = Regex("""^\s*(\d{1,2})[:.](\d{2})\s*$""")
 
