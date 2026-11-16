@@ -48,6 +48,30 @@ tallenna historiaa. Se asennetaan sivulatauksena yhdelle käyttäjälle.
    adb install -r app-debug.apk
    ```
 
+#### Langaton yhteys
+
+Johtoa ei tarvita, kun puhelin on yhdistetty Wi-Fin kautta. Silloin johdon
+irrottaminen ei keskeytä asennusta. Puhelimen ja tietokoneen on oltava samassa
+verkossa.
+
+1. Kytke Kehittäjäasetuksista **Langaton virheenkorjaus** päälle.
+2. Hae puhelimen osoite ja yhdistä:
+   ```
+   adb mdns services      # näyttää rivin _adb-tls-connect._tcp  IP:PORTTI
+   adb connect IP:PORTTI
+   adb devices -l         # puhelin näkyy muodossa IP:PORTTI
+   ```
+   Jos tietokone on jo valtuutettu USB-virheenkorjauksessa, paritusta ei
+   tarvita. Muussa tapauksessa valitse puhelimessa *Muodosta laitepari
+   koodilla* ja aja ensin `adb pair IP:PARIPORTTI KOODI`. Paritusportti on eri
+   kuin yhdistysportti.
+3. Portti vaihtuu, kun puhelin käynnistyy uudelleen tai langaton
+   virheenkorjaus kytketään pois päältä. Aja silloin vaihe 2 uudelleen.
+
+Jos puhelin on kytketty sekä johdolla että langattomasti, valitse laite
+asennuksessa erikseen: `adb -s IP:PORTTI install -r app-debug.apk`.
+`./gradlew installDebug` asentaa sovelluksen kaikkiin yhdistettyihin laitteisiin.
+
 Kaikki buildit allekirjoitetaan repon jaetulla debug-avaimella
 (`app/debug.keystore`), joten päivitys menee aina vanhan päälle riippumatta
 siitä, millä koneella se on rakennettu. Avain on vain sivulatausta varten eikä
