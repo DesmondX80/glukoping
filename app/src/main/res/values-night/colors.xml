@@ -4,4 +4,6 @@
     <color name="widget_background">#FF001918</color>
     <color name="widget_text">@android:color/system_neutral1_50</color>
     <color name="widget_text_dim">@android:color/system_neutral2_400</color>
+    <!-- Varoitusväri arvolle alle 4 tai yli 10 (Palette.Accent) -->
+    <color name="widget_text_warning">#FFF5B544</color>
 </resources>

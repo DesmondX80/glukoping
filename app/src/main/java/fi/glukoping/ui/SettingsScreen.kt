@@ -219,6 +219,13 @@ private fun WidgetCard(refresh: Int, onChanged: () -> Unit) {
                 manager.requestPinAppWidget(ComponentName(context, GlucoseWidget::class.java), null, callback)
             }) { Text("Lisää widget") }
         }
+        HorizontalDivider()
+        var rangeColor by remember { mutableStateOf(context.app.settings.widgetRangeColor) }
+        SwitchRow("Varoitusväri", rangeColor, detail = "Tuore arvo oranssina, kun se on alle 4 tai yli 10") {
+            rangeColor = it
+            context.app.settings.widgetRangeColor = it
+            GlucoseWidget.refresh(context)
+        }
     }
 }
 

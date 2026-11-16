@@ -76,6 +76,7 @@ class GlucoseWidget : AppWidgetProvider() {
                 Instant.now(),
                 ZoneId.systemDefault(),
                 fetching = context.app.settings.widgetFetching,
+                rangeColor = context.app.settings.widgetRangeColor,
             )
             val views = RemoteViews(context.packageName, R.layout.widget_glucose).apply {
                 setTextViewText(R.id.widget_value, content.value)
@@ -84,7 +85,11 @@ class GlucoseWidget : AppWidgetProvider() {
                 setColorStateList(
                     R.id.widget_value,
                     "setTextColor",
-                    if (content.fresh) R.color.widget_text else R.color.widget_text_dim,
+                    when {
+                        content.outOfRange -> R.color.widget_text_warning
+                        content.fresh -> R.color.widget_text
+                        else -> R.color.widget_text_dim
+                    },
                 )
                 // Napautus hakee uuden lukeman (Hae nyt).
                 setOnClickPendingIntent(R.id.widget_root, FetchNowReceiver.pendingIntent(context))

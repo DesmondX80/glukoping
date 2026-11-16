@@ -6,23 +6,46 @@ import java.time.ZoneId
 
 /**
  * Widgetin sisältö. [fresh] = false piirretään himmennettynä ilman
- * trendinuolta, jotta vanhaa arvoa ei näytetä tuoreena.
+ * trendinuolta, jotta vanhaa arvoa ei näytetä tuoreena. [outOfRange] = true
+ * piirretään varoitusvärillä; se voi olla tosi vain tuoreelle lukemalle.
  */
-data class WidgetContent(val value: String, val detail: String, val fresh: Boolean)
+data class WidgetContent(
+    val value: String,
+    val detail: String,
+    val fresh: Boolean,
+    val outOfRange: Boolean = false,
+)
 
 /** Widgetin teksti. Puhdas funktio, jotta sen voi testata. */
 object WidgetText {
     const val NO_VALUE = "–"
     const val FETCHING = "Haetaan…"
 
+    /** Varoitusvärin rajat (mmol/l): alle [LOW] tai yli [HIGH]. Rajat itse ovat normaalia. */
+    const val LOW = 4.0
+    const val HIGH = 10.0
+
+    fun isOutOfRange(mmol: Double): Boolean = mmol < LOW || mmol > HIGH
+
     /**
      * [error] on viimeisimmän haun virhe, tai null jos haku onnistui. Virheen
      * jälkeen näytetty lukema on edellisen haun, joten se ei ole tuore.
      * [fetching] = käsin pyydetty haku on käynnissä: arvo ja sen tuoreus
      * pysyvät ennallaan, mutta alarivi kertoo haun olevan kesken.
+     * [rangeColor] = varoitusväri käytössä (AppSettings.widgetRangeColor).
      */
-    fun render(reading: Reading?, error: String?, now: Instant, zone: ZoneId, fetching: Boolean = false): WidgetContent {
-        val content = content(reading, error, now, zone)
+    fun render(
+        reading: Reading?,
+        error: String?,
+        now: Instant,
+        zone: ZoneId,
+        fetching: Boolean = false,
+        rangeColor: Boolean = false,
+    ): WidgetContent {
+        var content = content(reading, error, now, zone)
+        if (rangeColor && content.fresh && reading != null && isOutOfRange(reading.mmol)) {
+            content = content.copy(outOfRange = true)
+        }
         return if (fetching) content.copy(detail = FETCHING) else content
     }
 

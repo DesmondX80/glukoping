@@ -72,6 +72,11 @@ class AppSettings(context: Context) {
         get() = prefs.getString("widget_error", null)
         set(value) = prefs.edit().putString("widget_error", value).apply()
 
+    /** Widgetin tuore arvo varoitusvärillä, kun se on alle 4 tai yli 10 (oletus pois). */
+    var widgetRangeColor: Boolean
+        get() = prefs.getBoolean("widget_range_color", false)
+        set(value) = prefs.edit().putBoolean("widget_range_color", value).apply()
+
     /** Viimeisin väliin jäänyt ilmoitusaika (epoch ms), 0 jos ei kuittaamatonta. */
     var missedSlotAt: Long
         get() = prefs.getLong("missed_slot_at", 0)
