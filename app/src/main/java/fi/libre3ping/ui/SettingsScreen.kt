@@ -140,6 +140,9 @@ fun SettingsScreen(refresh: Int, onChanged: () -> Unit) {
                 Text("Tallenna API-versio")
             }
         }
+
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        DimText("Libre3 Ping ${info.versionName} (${info.longVersionCode})")
     }
 
     if (showIntervalDialog) {
