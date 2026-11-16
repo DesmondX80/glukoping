@@ -32,7 +32,14 @@ sealed class LluException(message: String, cause: Throwable? = null) : Exception
     /** Vaihe tou, pp tai verifyEmail: käyttäjän toimittava LibreLinkUp-sovelluksessa. */
     class StepRequired(val step: String) : LluException("Avaa LibreLinkUp ja hyväksy ehdot ($step)")
     class RateLimited(val retryAfterSeconds: Long?) : LluException("Liikaa pyyntöjä, yritä myöhemmin")
-    class VersionRejected : LluException("API-versio vanhentunut, päivitä asetuksista")
+    /** [minimumVersion] on palvelimen ilmoittama vähimmäisversio, jos se oli vastauksessa ja kelvollinen. */
+    class VersionRejected(val minimumVersion: String? = null) : LluException(
+        if (minimumVersion != null) {
+            "API-versio vanhentunut, vaaditaan $minimumVersion. Vaihda se asetuksista"
+        } else {
+            "API-versio vanhentunut. Vaihda se asetuksista LibreLinkUp-sovelluksen versioon"
+        },
+    )
     class Unauthorized : LluException("Kirjautuminen hylättiin")
     class NoConnections : LluException("LibreLinkUp-yhteyttä ei löydy")
     /** [structure] kuvaa vastauksen rakenteen ilman arvoja, lokia varten. */

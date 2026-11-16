@@ -1,0 +1,47 @@
+# Ajaa yksikkötestit ja rakentaa debug-APK:n jokaisesta pushista.
+# Push-ajon tila näkyy myös PR:ssä, joten erillistä pull_request-ajoa ei tarvita.
+name: Testit ja APK
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Puuttuva SDK-alusta (compileSdk) ladataan AGP:n toimesta automaattisesti.
+      - name: Testit
+        run: ./gradlew test
+
+      # Allekirjoitetaan repon app/debug.keystore-avaimella, joten APK asentuu
+      # vanhan asennuksen päälle.
+      - name: Debug-APK
+        run: ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libre3ping-debug-${{ github.sha }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: testiraportit-${{ github.sha }}
+          path: app/build/reports/tests/
+          retention-days: 7

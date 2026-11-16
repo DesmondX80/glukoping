@@ -26,16 +26,33 @@ class LluClient(
     private val apiVersion: () -> String = { DEFAULT_VERSION },
     private val defaultBaseUrl: String = DEFAULT_BASE_URL,
     private val regionBaseUrl: (String) -> String = ::regionUrl,
+    /** Tallentaa uuden API-version, jotta [apiVersion] palauttaa sen jatkossa. */
+    private val onVersionUpgrade: (String) -> Unit = {},
 ) {
     /**
      * Hakee tuoreimman lukeman. Kirjautuu, jos tokenia ei ole, ja kerran
      * uudelleen 401-vastauksella. Toinen 401 on [LluException.Unauthorized].
+     *
+     * Jos palvelin hylkää API-version ja kertoo nykyistä uudemman
+     * vähimmäisversion, se otetaan käyttöön ([onVersionUpgrade]) ja haku
+     * yritetään kerran uudelleen.
      */
     suspend fun fetchLatest(email: String, password: String): Reading = withContext(Dispatchers.IO) {
+        try {
+            fetchBlocking(email, password)
+        } catch (e: LluException.VersionRejected) {
+            val minimum = e.minimumVersion
+            if (minimum == null || LluParser.compareVersions(minimum, apiVersion()) <= 0) throw e
+            onVersionUpgrade(minimum)
+            fetchBlocking(email, password)
+        }
+    }
+
+    private fun fetchBlocking(email: String, password: String): Reading {
         if (session.token == null || session.accountIdHash == null) {
             loginBlocking(email, password)
         }
-        try {
+        return try {
             connectionsBlocking()
         } catch (e: UnauthorizedSignal) {
             session.token = null

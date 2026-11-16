@@ -23,7 +23,10 @@ tallenna historiaa. Se asennetaan sivulatauksena yhdelle käyttäjälle.
 
 ### Suoraan puhelimessa
 
-1. Lataa `.apk`-tiedosto puhelimeen.
+1. Lataa `.apk`-tiedosto puhelimeen. Valmis APK löytyy GitHubista:
+   **Actions → Testit ja APK →** haluttu ajo **→ Artifacts →
+   `libre3ping-debug-…`** (vaatii kirjautumisen). Lataus on zip-tiedosto,
+   jonka sisällä on `app-debug.apk`.
 2. Avaa tiedosto. Android kysyy luvan asentaa tuntemattomia sovelluksia:
    salli se sille sovellukselle, jolla avasit tiedoston (esim. Tiedostot tai
    selain), ja palaa asennukseen.
@@ -82,9 +85,11 @@ Valinnaiset asetukset:
   näkyä lukitusnäytöllä.
 - **Hiljainen aika** (Asetukset): ei ilmoituksia annettuna aikana (esim.
   22.00–7.00).
-- **API-versio** (Asetukset → Lisäasetukset): jos ilmoitus sanoo "API-versio
-  vanhentunut", nosta tämä LibreLinkUp-sovelluksen versioon (esim. `4.17.0`)
-  ja aja yhteystesti.
+- **API-versio** (Asetukset → Lisäasetukset): versio, jona sovellus esiintyy
+  LibreLinkUpille. Jos LibreLinkUp hylkää version ja kertoo vaaditun version,
+  sovellus vaihtaa sen itse ja yrittää kerran uudelleen. Jos ilmoitus silti
+  sanoo "API-versio vanhentunut", kirjoita tähän LibreLinkUp-sovelluksen
+  versio (esim. `4.17.0`) ja aja yhteystesti.
 - Ääni ja värinä säädetään Androidin ilmoitusasetuksista kanavalle
   *Tuntilukema*.
 
@@ -117,6 +122,8 @@ widget-valikosta. Kun widget on näytöllä:
 - Widget päivittyy samoina aikoina kuin ilmoitukset (ks. Ilmoitusväli), heti
   lisättäessä ja kun painat **Testaa yhteys**. Hiljainen aika ei koske
   widgetiä.
+- Widgetin napautus hakee uuden lukeman heti (alarivillä lukee `Haetaan…`).
+  Sovellus avataan käynnistimen kuvakkeesta.
 - Kun lukema on 10 minuuttia vanha, arvo himmenee, trendinuoli poistuu ja
   teksti on `Ei tuore · klo 14.59`.
 - Uusin lukema (yksi arvo) tallennetaan salattuna puhelimeen, jotta widget
@@ -124,7 +131,26 @@ widget-valikosta. Kun widget on näytöllä:
 
 Kun widget poistetaan, ilmoitukset palaavat seuraavasta ilmoitusajasta.
 
+## Pika-asetusruutu
+
+Lisää ruutu **Asetukset**-välilehden kohdasta **Pika-asetusruutu → Lisää
+pika-asetusruutu** tai muokkaamalla pika-asetuksia (ruutu *Verensokeri*).
+
+- Ruutu näyttää uusimman lukeman, trendinuolen ja mittausajan. Vanha lukema
+  näkyy himmennettynä tekstillä `Ei tuore · klo 14.59`, kuten widgetissä.
+- Napautus hakee uuden lukeman (Hae nyt).
+- Ruutu **ei** korvaa ilmoituksia. Se päivittyy samoista hauista.
+- Jos **Näytä arvo lukitusnäytöllä** on pois päältä, lukitulla laitteella
+  ruutu näyttää vain `Avaa lukitus nähdäksesi lukeman`.
+- Uusin lukema tallennetaan salattuna samoin kuin widgetille. Se poistetaan,
+  kun sekä ruutu että viimeinen widget on poistettu.
+
 ## Ilmoitukset
+
+Ilmoituksen **Hae nyt** -painike hakee uuden lukeman heti ja korvaa
+ilmoituksen. Ajastetut ilmoitusajat eivät muutu. Hiljainen aika ei estä
+käsin pyydettyä hakua. Jos haku on pysäytetty (väärät tunnukset tai
+hyväksymättömät ehdot), Hae nyt näyttää syyn eikä yritä kirjautua.
 
 | Tilanne | Otsikko | Teksti |
 |---|---|---|
@@ -142,7 +168,8 @@ arvoa ei koskaan näytetä tuoreena.
 | Ei verkkoyhteyttä | Sovellus yrittää uudelleen 10 min ilmoitusajan jälkeen (lyhyemmällä ilmoitusvälillä välin loppuun asti). Tarkista verkko. |
 | Väärä sähköposti tai salasana | Korjaa tunnukset ja paina **Testaa yhteys**. Sovellus ei yritä itse uudelleen, jottei tili lukitu. |
 | Avaa LibreLinkUp ja hyväksy ehdot | Avaa LibreLinkUp, hyväksy ehdot ja aja **Testaa yhteys**. |
-| API-versio vanhentunut | Nosta API-versiota lisäasetuksista. |
+| API-versio vanhentunut, vaaditaan 4.17.0 | Sovellus yritti jo vaihtaa version itse, mutta LibreLinkUp hylkäsi senkin. Kirjoita lisäasetuksiin puhelimesi LibreLinkUp-sovelluksen versio ja paina **Testaa yhteys**. |
+| API-versio vanhentunut (ilman versionumeroa) | LibreLinkUp ei kertonut vaadittua versiota. Kirjoita lisäasetuksiin puhelimesi LibreLinkUp-sovelluksen versio (Androidin asetukset → Sovellukset → LibreLinkUp) ja paina **Testaa yhteys**. |
 | LibreLinkUp-yhteyttä ei löydy | Hyväksy kutsu LibreLinkUpissa. |
 | Rajapinnan vastaus on muuttunut | Rajapinta on muuttunut. Yhteystesti näyttää vastauksen rakenteen (vain avaimet, ei arvoja); korjaus tehdään tiedostoon `LluParser.kt`. |
 | Tila: "Ilmoitus klo … jäi väliin" | Hälytys ei lauennut, mutta ajastus on jo palautettu. Jos tämä toistuu, myönnä akun optimoinnin ohitus ja salli taustatoiminta valmistajan akkuasetuksista. |
@@ -187,6 +214,10 @@ akkuasetuksista. Valmistajakohtaiset ohjeet: <https://dontkillmyapp.com>.
   coroutines. minSdk 33.
 - Yksikkötestit: `./gradlew test` (MockWebServer ja anonymisoidut fixturet
   hakemistossa `app/src/test/resources/llu/`).
+- CI (`.github/workflows/build.yml`) ajaa testit ja rakentaa debug-APK:n
+  jokaisesta pushista. Ajon tila näkyy myös PR:ssä. APK on ajon
+  artefakteissa 30 päivää, ja se on allekirjoitettu samalla
+  `app/debug.keystore`-avaimella kuin paikalliset buildit.
 - Tunnukset salataan Android Keystoren AES-256-GCM-avaimella
   (`CredentialStore`). Niitä ei tallenneta repoon, testeihin eikä lokeihin.
 
@@ -199,6 +230,8 @@ akkuasetuksista. Valmistajakohtaiset ohjeet: <https://dontkillmyapp.com>.
 | `ChainWatch`, `WatchdogWorker` | Vahtikoira: palauttaa kadonneen hälytyksen ja kirjaa väliin jääneen ilmoitusajan |
 | `RescheduleReceiver` | Uudelleenajastus käynnistyksen, kellon tai aikavyöhykkeen muutoksen ja päivityksen jälkeen |
 | `FetchWorker`, `HourlyFetch` | Haku ja virhetaulukko |
+| `GlucoseTile`, `TileText` | Pika-asetusruutu; ei korvaa ilmoituksia |
+| `FetchNowReceiver` | Hae nyt: ilmoituksen painike ja widgetin napautus |
 | `Notifier`, `NotificationText` | Ilmoituskanava ja sisältö |
 | `GlucoseWidget`, `WidgetText` | Kotinäytön widget; korvaa ilmoitukset, kun se on näytöllä |
 | `SettingsActivity`, `ui/` | Tumma käyttöliittymä: Tila, Asetukset ja Luvat |

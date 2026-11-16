@@ -31,8 +31,11 @@ class GlucoseWidget : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
-        context.app.credentials.lastReading = null
-        context.app.settings.widgetError = null
+        // Pika-asetusruutu käyttää samaa lukemaa; se poistaa lukeman itse.
+        if (!GlucoseTile.isAdded(context)) {
+            context.app.credentials.lastReading = null
+            context.app.settings.widgetError = null
+        }
         context.getSystemService(AlarmManager::class.java).cancel(staleIntent(context))
     }
 
@@ -72,6 +75,7 @@ class GlucoseWidget : AppWidgetProvider() {
                 context.app.settings.widgetError,
                 Instant.now(),
                 ZoneId.systemDefault(),
+                fetching = context.app.settings.widgetFetching,
             )
             val views = RemoteViews(context.packageName, R.layout.widget_glucose).apply {
                 setTextViewText(R.id.widget_value, content.value)
@@ -82,15 +86,8 @@ class GlucoseWidget : AppWidgetProvider() {
                     "setTextColor",
                     if (content.fresh) R.color.widget_text else R.color.widget_text_dim,
                 )
-                setOnClickPendingIntent(
-                    R.id.widget_root,
-                    PendingIntent.getActivity(
-                        context,
-                        0,
-                        Intent(context, SettingsActivity::class.java),
-                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                    ),
-                )
+                // Napautus hakee uuden lukeman (Hae nyt).
+                setOnClickPendingIntent(R.id.widget_root, FetchNowReceiver.pendingIntent(context))
             }
             manager.updateAppWidget(ids, views)
         }

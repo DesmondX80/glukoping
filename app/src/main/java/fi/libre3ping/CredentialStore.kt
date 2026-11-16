@@ -49,8 +49,9 @@ class CredentialStore(context: Context) : LluSessionStore {
         set(value) = write(KEY_BASE_URL, value)
 
     /**
-     * Uusin lukema widgetiä varten, salattuna kuten tunnukset. Tallessa vain
-     * yksi lukema ja vain niin kauan kuin widget on näytöllä.
+     * Uusin lukema widgetiä ja pika-asetusruutua varten, salattuna kuten
+     * tunnukset. Tallessa vain yksi lukema ja vain niin kauan kuin widget on
+     * näytöllä tai ruutu lisätty.
      */
     var lastReading: Reading?
         get() = read(KEY_LAST_READING)?.let(::decodeReading)

@@ -22,7 +22,12 @@ class Libre3PingApp : Application() {
             .readTimeout(15, TimeUnit.SECONDS)
             .callTimeout(30, TimeUnit.SECONDS)
             .build()
-        llu = LluClient(http, credentials, apiVersion = { settings.apiVersion })
+        llu = LluClient(
+            http,
+            credentials,
+            apiVersion = { settings.apiVersion },
+            onVersionUpgrade = { settings.apiVersion = it },
+        )
     }
 }
 
