@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.selection.toggleable
 import fi.libre3ping.Format
+import fi.libre3ping.GlucoseTile
 import fi.libre3ping.GlucoseWidget
 import fi.libre3ping.HourlyScheduler
 import fi.libre3ping.app
@@ -142,7 +143,13 @@ suspend fun runConnectionTest(context: Context): String {
     app.settings.blockReason = null
     return try {
         val r = app.llu.fetchLatest(email, password)
-        if (GlucoseWidget.isActive(context)) GlucoseWidget.showReading(context, r)
+        if (GlucoseWidget.isActive(context)) {
+            GlucoseWidget.showReading(context, r)
+        } else if (GlucoseTile.isAdded(context)) {
+            app.credentials.lastReading = r
+            app.settings.widgetError = null
+        }
+        GlucoseTile.update(context)
         val arrow = Format.trendArrow(r.trendArrow)?.let { " $it" }.orEmpty()
         "${Format.mmol(r.mmol)} mmol/l$arrow\nMitattu " +
             "${Format.time(r.measuredAt, ZoneId.systemDefault())} · " +

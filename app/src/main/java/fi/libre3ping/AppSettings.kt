@@ -67,7 +67,7 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean("show_on_lock_screen", true)
         set(value) = prefs.edit().putBoolean("show_on_lock_screen", value).apply()
 
-    /** Widgetin viimeisimmän haun virhe (sanallinen syy), null jos onnistui. */
+    /** Widgetin ja pika-asetusruudun viimeisimmän haun virhe (sanallinen syy), null jos onnistui. */
     var widgetError: String?
         get() = prefs.getString("widget_error", null)
         set(value) = prefs.edit().putString("widget_error", value).apply()
@@ -90,7 +90,12 @@ class AppSettings(context: Context) {
         prefs.edit().remove("missed_slot_at").remove("missed_count").apply()
     }
 
-    /** Käsin pyydetty haku käynnissä; widget näyttää "Haetaan…". */
+    /** Pika-asetusruutu lisätty (GlucoseTile.onTileAdded / onTileRemoved). */
+    var tileAdded: Boolean
+        get() = prefs.getBoolean("tile_added", false)
+        set(value) = prefs.edit().putBoolean("tile_added", value).apply()
+
+    /** Käsin pyydetty haku käynnissä; widget ja ruutu näyttävät "Haetaan…". */
     var widgetFetching: Boolean
         get() = prefs.getBoolean("widget_fetching", false)
         set(value) = prefs.edit().putBoolean("widget_fetching", value).apply()

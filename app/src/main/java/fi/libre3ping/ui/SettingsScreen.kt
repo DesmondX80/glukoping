@@ -1,6 +1,8 @@
 package fi.libre3ping.ui
 
+import android.app.StatusBarManager
 import android.appwidget.AppWidgetManager
+import android.graphics.drawable.Icon
 import android.content.ComponentName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,9 +35,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fi.libre3ping.GlucoseTile
 import fi.libre3ping.GlucoseWidget
 import fi.libre3ping.HourlyScheduler
 import fi.libre3ping.QuietHours
+import fi.libre3ping.R
 import fi.libre3ping.app
 import kotlinx.coroutines.launch
 
@@ -125,6 +129,8 @@ fun SettingsScreen(refresh: Int, onChanged: () -> Unit) {
 
         WidgetCard(refresh)
 
+        TileCard(refresh, onChanged)
+
         QuietAndLockCard()
 
         Card {
@@ -181,6 +187,32 @@ private fun WidgetCard(@Suppress("UNUSED_PARAMETER") refresh: Int) {
             OutlinedButton(onClick = {
                 manager.requestPinAppWidget(ComponentName(context, GlucoseWidget::class.java), null, null)
             }) { Text("Lisää widget") }
+        }
+    }
+}
+
+@Composable
+private fun TileCard(@Suppress("UNUSED_PARAMETER") refresh: Int, onChanged: () -> Unit) {
+    val context = LocalContext.current
+    val added = GlucoseTile.isAdded(context)
+    Card {
+        CardTitle("Pika-asetusruutu")
+        DimText(
+            if (added) {
+                "Ruutu on pika-asetuksissa: se näyttää uusimman lukeman, ja napautus hakee uuden. Ilmoitukset tulevat edelleen."
+            } else {
+                "Pika-asetusruutu näyttää uusimman lukeman ilmoituspaneelissa, ja napautus hakee uuden. Ruutu ei korvaa ilmoituksia."
+            },
+        )
+        if (!added) {
+            OutlinedButton(onClick = {
+                context.getSystemService(StatusBarManager::class.java).requestAddTileService(
+                    ComponentName(context, GlucoseTile::class.java),
+                    "Verensokeri",
+                    Icon.createWithResource(context, R.drawable.ic_stat_glucose),
+                    context.mainExecutor,
+                ) { onChanged() }
+            }) { Text("Lisää pika-asetusruutu") }
         }
     }
 }

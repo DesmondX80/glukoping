@@ -31,8 +31,11 @@ class GlucoseWidget : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
-        context.app.credentials.lastReading = null
-        context.app.settings.widgetError = null
+        // Pika-asetusruutu käyttää samaa lukemaa; se poistaa lukeman itse.
+        if (!GlucoseTile.isAdded(context)) {
+            context.app.credentials.lastReading = null
+            context.app.settings.widgetError = null
+        }
         context.getSystemService(AlarmManager::class.java).cancel(staleIntent(context))
     }
 

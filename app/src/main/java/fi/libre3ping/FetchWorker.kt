@@ -32,6 +32,7 @@ class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         if (applicationContext.app.settings.widgetFetching) {
             applicationContext.app.settings.widgetFetching = false
             GlucoseWidget.refresh(applicationContext)
+            GlucoseTile.update(applicationContext)
         }
     }
 
@@ -48,10 +49,25 @@ class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 
         // Widgetin ollessa näytöllä ilmoituksia ei näytetä; tulos menee widgetiin.
         val widget = GlucoseWidget.isActive(applicationContext)
-        fun showReading(reading: Reading, now: Instant) =
-            if (widget) GlucoseWidget.showReading(applicationContext, reading) else notifier.showReading(reading, now)
-        fun showError(reason: String) =
+        // Pika-asetusruutu ei korvaa ilmoitusta, mutta saa saman tuloksen.
+        val tile = GlucoseTile.isAdded(applicationContext)
+        fun showReading(reading: Reading, now: Instant) {
+            if (widget) {
+                GlucoseWidget.showReading(applicationContext, reading)
+            } else {
+                notifier.showReading(reading, now)
+                if (tile) {
+                    app.credentials.lastReading = reading
+                    app.settings.widgetError = null
+                }
+            }
+            GlucoseTile.update(applicationContext)
+        }
+        fun showError(reason: String) {
             if (widget) GlucoseWidget.showError(applicationContext, reason) else notifier.showError(reason)
+            if (tile) app.settings.widgetError = reason
+            GlucoseTile.update(applicationContext)
+        }
 
         val settings = app.settings
         // Hiljainen aika koskee ajastettuja ilmoituksia, ei widgetiä eikä käsin pyydettyä hakua.
@@ -119,9 +135,10 @@ class FetchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 
         /** Hae nyt: ilmoituksen painike ja widgetin napautus. Ajastusketju ei muutu. */
         fun fetchNow(context: Context) {
-            if (GlucoseWidget.isActive(context)) {
+            if (GlucoseWidget.isActive(context) || GlucoseTile.isAdded(context)) {
                 context.app.settings.widgetFetching = true
                 GlucoseWidget.refresh(context)
+                GlucoseTile.update(context)
             }
             enqueue(context, System.currentTimeMillis(), manual = true)
         }
