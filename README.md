@@ -24,8 +24,8 @@ tallenna historiaa. Se asennetaan sivulatauksena yhdelle käyttäjälle.
 ### Suoraan puhelimessa
 
 1. Lataa `.apk`-tiedosto puhelimeen. Valmis APK löytyy GitHubista
-   kohdasta **Releases**: avaa uusin julkaisu (esim. `Glukoping 0.14.0`)
-   ja lataa sen kohdasta **Assets** tiedosto `glukoping-0.14.0.apk`.
+   kohdasta **Releases**: avaa uusin julkaisu (esim. `Glukoping 0.14.1`)
+   ja lataa sen kohdasta **Assets** tiedosto `glukoping-0.14.1.apk`.
 2. Avaa tiedosto. Android kysyy luvan asentaa tuntemattomia sovelluksia:
    salli se sille sovellukselle, jolla avasit tiedoston (esim. Tiedostot tai
    selain), ja palaa asennukseen.
