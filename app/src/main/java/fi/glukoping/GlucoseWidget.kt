@@ -85,10 +85,11 @@ class GlucoseWidget : AppWidgetProvider() {
                 setColorStateList(
                     R.id.widget_value,
                     "setTextColor",
-                    when {
-                        content.outOfRange -> R.color.widget_text_warning
-                        content.fresh -> R.color.widget_text
-                        else -> R.color.widget_text_dim
+                    when (content.level) {
+                        GlucoseLevel.NORMAL -> R.color.widget_text_normal
+                        GlucoseLevel.HIGH -> R.color.widget_text_warning
+                        GlucoseLevel.CRITICAL -> R.color.widget_text_critical
+                        null -> if (content.fresh) R.color.widget_text else R.color.widget_text_dim
                     },
                 )
                 // Napautus hakee uuden lukeman (Hae nyt).

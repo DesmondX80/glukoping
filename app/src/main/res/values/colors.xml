@@ -3,8 +3,10 @@
     <color name="widget_background">@android:color/system_neutral1_50</color>
     <color name="widget_text">@android:color/system_neutral1_900</color>
     <color name="widget_text_dim">@android:color/system_neutral2_500</color>
-    <!-- Varoitusväri arvolle alle 4 tai yli 10 (tumma oranssi vaalealla taustalla) -->
+    <!-- Arvon väritys vaalealla taustalla: 4,0–9,9 vihreä, 10,0–15,0 oranssi, muuten punainen -->
+    <color name="widget_text_normal">#FF15803D</color>
     <color name="widget_text_warning">#FFC2410C</color>
+    <color name="widget_text_critical">#FFB91C1C</color>
     <!-- Sovelluskuvakkeen tausta (Palette.Surface), sama tummassa ja vaaleassa -->
     <color name="ic_launcher_background">#FF1A2127</color>
 </resources>

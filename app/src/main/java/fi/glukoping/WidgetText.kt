@@ -6,33 +6,48 @@ import java.time.ZoneId
 
 /**
  * Widgetin sisältö. [fresh] = false piirretään himmennettynä ilman
- * trendinuolta, jotta vanhaa arvoa ei näytetä tuoreena. [outOfRange] = true
- * piirretään varoitusvärillä; se voi olla tosi vain tuoreelle lukemalle.
+ * trendinuolta, jotta vanhaa arvoa ei näytetä tuoreena. [level] määrää
+ * arvon värin; se voi olla muu kuin null vain tuoreelle lukemalle.
  */
 data class WidgetContent(
     val value: String,
     val detail: String,
     val fresh: Boolean,
-    val outOfRange: Boolean = false,
+    val level: GlucoseLevel? = null,
 )
+
+/** Arvon väriluokka: vihreä, oranssi tai punainen. */
+enum class GlucoseLevel { NORMAL, HIGH, CRITICAL }
 
 /** Widgetin teksti. Puhdas funktio, jotta sen voi testata. */
 object WidgetText {
     const val NO_VALUE = "–"
     const val FETCHING = "Haetaan…"
 
-    /** Varoitusvärin rajat (mmol/l): alle [LOW] tai yli [HIGH]. Rajat itse ovat normaalia. */
+    /**
+     * Värirajat (mmol/l): alle [LOW] punainen, [LOW]–[HIGH] (ei mukaan) vihreä,
+     * [HIGH]–[CRITICAL_HIGH] oranssi ja yli [CRITICAL_HIGH] punainen.
+     */
     const val LOW = 4.0
     const val HIGH = 10.0
+    const val CRITICAL_HIGH = 15.0
 
-    fun isOutOfRange(mmol: Double): Boolean = mmol < LOW || mmol > HIGH
+    /** Luokitellaan näytettävä (yhden desimaalin) arvo, jotta väri vastaa tekstiä. */
+    fun level(mmol: Double): GlucoseLevel {
+        val shown = Math.round(mmol * 10) / 10.0
+        return when {
+            shown < LOW || shown > CRITICAL_HIGH -> GlucoseLevel.CRITICAL
+            shown >= HIGH -> GlucoseLevel.HIGH
+            else -> GlucoseLevel.NORMAL
+        }
+    }
 
     /**
      * [error] on viimeisimmän haun virhe, tai null jos haku onnistui. Virheen
      * jälkeen näytetty lukema on edellisen haun, joten se ei ole tuore.
      * [fetching] = käsin pyydetty haku on käynnissä: arvo ja sen tuoreus
      * pysyvät ennallaan, mutta alarivi kertoo haun olevan kesken.
-     * [rangeColor] = varoitusväri käytössä (AppSettings.widgetRangeColor).
+     * [rangeColor] = arvon väritys käytössä (AppSettings.widgetRangeColor).
      */
     fun render(
         reading: Reading?,
@@ -43,8 +58,8 @@ object WidgetText {
         rangeColor: Boolean = false,
     ): WidgetContent {
         var content = content(reading, error, now, zone)
-        if (rangeColor && content.fresh && reading != null && isOutOfRange(reading.mmol)) {
-            content = content.copy(outOfRange = true)
+        if (rangeColor && content.fresh && reading != null) {
+            content = content.copy(level = level(reading.mmol))
         }
         return if (fetching) content.copy(detail = FETCHING) else content
     }

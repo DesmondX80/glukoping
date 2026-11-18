@@ -12,8 +12,8 @@ class WidgetTextTest {
 
     private fun reading(trend: Int? = 3, mmol: Double = 6.4) = Reading(mmol, trend, measured)
 
-    private fun outOfRange(mmol: Double, rangeColor: Boolean = true, now: Instant = measured.plusSeconds(60), error: String? = null) =
-        WidgetText.render(reading(mmol = mmol), error, now, zone, rangeColor = rangeColor).outOfRange
+    private fun level(mmol: Double, rangeColor: Boolean = true, now: Instant = measured.plusSeconds(60), error: String? = null) =
+        WidgetText.render(reading(mmol = mmol), error, now, zone, rangeColor = rangeColor).level
 
     @Test
     fun freshReadingShowsArrowAndTime() {
@@ -56,29 +56,38 @@ class WidgetTextTest {
     }
 
     @Test
-    fun rangeColorMarksLowAndHighFreshValues() {
-        assertEquals(true, outOfRange(3.9))
-        assertEquals(true, outOfRange(10.1))
-        assertEquals(false, outOfRange(4.0))
-        assertEquals(false, outOfRange(10.0))
-        assertEquals(false, outOfRange(6.4))
+    fun rangeColorLevels() {
+        assertEquals(GlucoseLevel.CRITICAL, level(3.9))
+        assertEquals(GlucoseLevel.NORMAL, level(4.0))
+        assertEquals(GlucoseLevel.NORMAL, level(6.4))
+        assertEquals(GlucoseLevel.NORMAL, level(9.9))
+        assertEquals(GlucoseLevel.HIGH, level(10.0))
+        assertEquals(GlucoseLevel.HIGH, level(15.0))
+        assertEquals(GlucoseLevel.CRITICAL, level(15.1))
+    }
+
+    @Test
+    fun levelFollowsShownRounding() {
+        assertEquals(GlucoseLevel.HIGH, level(9.96)) // näytetään 10,0
+        assertEquals(GlucoseLevel.NORMAL, level(3.96)) // näytetään 4,0
+        assertEquals(GlucoseLevel.HIGH, level(15.04)) // näytetään 15,0
     }
 
     @Test
     fun rangeColorIsOffByDefaultAndWhenDisabled() {
-        assertEquals(false, WidgetText.render(reading(mmol = 12.0), null, measured, zone).outOfRange)
-        assertEquals(false, outOfRange(12.0, rangeColor = false))
+        assertEquals(null, WidgetText.render(reading(mmol = 12.0), null, measured, zone).level)
+        assertEquals(null, level(12.0, rangeColor = false))
     }
 
     @Test
     fun staleOrErrorValueIsNeverWarningColored() {
-        assertEquals(false, outOfRange(12.0, now = measured.plusSeconds(10 * 60)))
-        assertEquals(false, outOfRange(3.0, error = "Ei verkkoyhteyttä"))
+        assertEquals(null, level(12.0, now = measured.plusSeconds(10 * 60)))
+        assertEquals(null, level(3.0, error = "Ei verkkoyhteyttä"))
     }
 
     @Test
     fun fetchingKeepsWarningColor() {
         val c = WidgetText.render(reading(mmol = 12.0), null, measured, zone, fetching = true, rangeColor = true)
-        assertEquals(WidgetContent("12,0 →", "Haetaan…", fresh = true, outOfRange = true), c)
+        assertEquals(WidgetContent("12,0 →", "Haetaan…", fresh = true, level = GlucoseLevel.HIGH), c)
     }
 }

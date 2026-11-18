@@ -221,7 +221,7 @@ private fun WidgetCard(refresh: Int, onChanged: () -> Unit) {
         }
         HorizontalDivider()
         var rangeColor by remember { mutableStateOf(context.app.settings.widgetRangeColor) }
-        SwitchRow("Varoitusväri", rangeColor, detail = "Tuore arvo oranssina, kun se on alle 4 tai yli 10") {
+        SwitchRow("Arvon väritys", rangeColor, detail = "Tuore arvo vihreänä 4,0–9,9, oranssina 10,0–15,0 ja punaisena alle 4,0 tai yli 15,0") {
             rangeColor = it
             context.app.settings.widgetRangeColor = it
             GlucoseWidget.refresh(context)

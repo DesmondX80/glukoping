@@ -159,10 +159,11 @@ widget-valikosta. Kun widget on lisätty, Widget-kortissa lukee vihreällä
   Sovellus avataan käynnistimen kuvakkeesta.
 - Kun lukema on 10 minuuttia vanha, arvo himmenee, trendinuoli poistuu ja
   teksti on `Ei tuore · klo 14.59`.
-- **Varoitusväri** (Widget-kortin kytkin, oletuksena pois): tuore arvo näkyy
-  oranssina, kun se on alle 4 tai yli 10 mmol/l (4,0 ja 10,0 näkyvät
-  tavallisina). Vanha arvo on aina himmennetty, eikä sitä väritetä. Väri ei
-  ole hälytys: siitä ei tule ääntä eikä ilmoitusta.
+- **Arvon väritys** (Widget-kortin kytkin, oletuksena pois): tuore arvo näkyy
+  vihreänä välillä 4,0–9,9, oranssina välillä 10,0–15,0 ja punaisena, kun se
+  on alle 4,0 tai yli 15,0 mmol/l. Väri määräytyy näytetystä (pyöristetystä)
+  arvosta. Vanha arvo on aina himmennetty, eikä sitä väritetä. Väri ei ole
+  hälytys: siitä ei tule ääntä eikä ilmoitusta.
 - Uusin lukema (yksi arvo) tallennetaan salattuna puhelimeen, jotta widget
   voidaan piirtää uudelleen. Se poistetaan, kun viimeinen widget poistetaan.
 - Tummassa teemassa widgetin tausta on tumma turkoosi (`#001918`). Vaaleassa
