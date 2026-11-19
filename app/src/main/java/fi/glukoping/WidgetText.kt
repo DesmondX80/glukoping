@@ -8,12 +8,14 @@ import java.time.ZoneId
  * Widgetin sisältö. [fresh] = false piirretään himmennettynä ilman
  * trendinuolta, jotta vanhaa arvoa ei näytetä tuoreena. [level] määrää
  * arvon värin; se voi olla muu kuin null vain tuoreelle lukemalle.
+ * [sensorEnded] = alarivi kertoo sensorin vaihdosta ja piirretään varoitusvärillä.
  */
 data class WidgetContent(
     val value: String,
     val detail: String,
     val fresh: Boolean,
     val level: GlucoseLevel? = null,
+    val sensorEnded: Boolean = false,
 )
 
 /** Arvon väriluokka: vihreä, oranssi tai punainen. */
@@ -23,6 +25,11 @@ enum class GlucoseLevel { NORMAL, HIGH, CRITICAL }
 object WidgetText {
     const val NO_VALUE = "–"
     const val FETCHING = "Haetaan…"
+    const val SENSOR_ENDED = "Vaihda sensori"
+
+    /** Onko lukeman sensori päättynyt hetkellä [now]. */
+    fun sensorEnded(reading: Reading?, now: Instant): Boolean =
+        reading?.sensorEndsAt?.let { !now.isBefore(it) } == true
 
     /**
      * Värirajat (mmol/l): alle [LOW] punainen, [LOW]–[HIGH] (ei mukaan) vihreä,
@@ -48,6 +55,8 @@ object WidgetText {
      * [fetching] = käsin pyydetty haku on käynnissä: arvo ja sen tuoreus
      * pysyvät ennallaan, mutta alarivi kertoo haun olevan kesken.
      * [rangeColor] = arvon väritys käytössä (AppSettings.widgetRangeColor).
+     * Päättynyt sensori korvaa alarivin tilatekstin (myös virheen) tekstillä
+     * [SENSOR_ENDED]; mittausaika jää näkyviin.
      */
     fun render(
         reading: Reading?,
@@ -61,7 +70,11 @@ object WidgetText {
         if (rangeColor && content.fresh && reading != null) {
             content = content.copy(level = level(reading.mmol))
         }
-        return if (fetching) content.copy(detail = FETCHING) else content
+        if (reading != null && sensorEnded(reading, now)) {
+            val time = Format.time(reading.measuredAt, zone)
+            content = content.copy(detail = "$SENSOR_ENDED · klo $time", sensorEnded = true)
+        }
+        return if (fetching) content.copy(detail = FETCHING, sensorEnded = false) else content
     }
 
     private fun content(reading: Reading?, error: String?, now: Instant, zone: ZoneId): WidgetContent {

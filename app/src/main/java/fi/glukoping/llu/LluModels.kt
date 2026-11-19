@@ -10,6 +10,8 @@ data class Reading(
     val trendArrow: Int?,
     /** Mittausaika (FactoryTimestamp, UTC). */
     val measuredAt: Instant,
+    /** Sensorin laskennallinen päättymisaika, tai null jos tuntematon. */
+    val sensorEndsAt: Instant? = null,
 )
 
 /** Säilö LibreLinkUp-istunnolle. Toteutus salaa arvot (CredentialStore). */

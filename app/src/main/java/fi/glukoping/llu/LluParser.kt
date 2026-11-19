@@ -9,6 +9,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -44,6 +45,16 @@ object LluParser {
 
     /** Libren GlucoseUnits: 0 = mmol/l, 1 = mg/dl (varmistettava). */
     private const val UNITS_MMOL = 0
+
+    /**
+     * Libre 3 -sensorin käyttöikä aktivoinnista (sensor.a, Unix-sekunteina).
+     * Kenttä perustuu avoimiin lähteisiin. Libre 3 Plus kestää 15 vrk, mutta
+     * tyyppiä (sensor.pt) ei ole varmistettu, joten käytetään lyhyempää.
+     */
+    val SENSOR_LIFETIME: Duration = Duration.ofDays(14)
+
+    /** Tätä vanhempi aktivointiaika on virheellinen (2017-01-01). */
+    private const val MIN_ACTIVATION_EPOCH = 1_483_228_800L
 
     private val TIMESTAMP_FORMAT: DateTimeFormatter =
         DateTimeFormatter.ofPattern("M/d/yyyy h:mm:ss a", Locale.US)
@@ -109,7 +120,15 @@ object LluParser {
         val first = data.firstOrNull() as? JsonObject ?: throw LluException.NoConnections()
         val m = first.obj("glucoseMeasurement")
             ?: throw LluException.Parse(structureOf(json), "glucoseMeasurement puuttuu")
-        return parseMeasurement(m) ?: throw LluException.Parse(structureOf(json), "lukeman kentät")
+        val reading = parseMeasurement(m) ?: throw LluException.Parse(structureOf(json), "lukeman kentät")
+        return reading.copy(sensorEndsAt = sensorEndsAt(first))
+    }
+
+    /** Sensorin päättymisaika yhteyden sensor-objektista, tai null. Puuttuva tieto ei ole virhe. */
+    private fun sensorEndsAt(connection: JsonObject): Instant? {
+        val activated = connection.obj("sensor")?.num("a")?.toLong() ?: return null
+        if (activated < MIN_ACTIVATION_EPOCH) return null
+        return Instant.ofEpochSecond(activated).plus(SENSOR_LIFETIME)
     }
 
     private fun parseMeasurement(m: JsonObject): Reading? {

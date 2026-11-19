@@ -75,14 +75,16 @@ class CredentialStore(context: Context) : LluSessionStore {
     }
 
     private fun encodeReading(r: Reading): String =
-        "${r.mmol};${r.trendArrow ?: ""};${r.measuredAt.toEpochMilli()}"
+        "${r.mmol};${r.trendArrow ?: ""};${r.measuredAt.toEpochMilli()};${r.sensorEndsAt?.toEpochMilli() ?: ""}"
 
     private fun decodeReading(s: String): Reading? {
         val parts = s.split(';')
-        if (parts.size != 3) return null
+        // Vanhemmissa versioissa kenttiä on kolme (ei sensorin päättymisaikaa).
+        if (parts.size !in 3..4) return null
         val mmol = parts[0].toDoubleOrNull() ?: return null
         val measured = parts[2].toLongOrNull() ?: return null
-        return Reading(mmol, parts[1].toIntOrNull(), Instant.ofEpochMilli(measured))
+        val sensorEnds = parts.getOrNull(3)?.toLongOrNull()?.let(Instant::ofEpochMilli)
+        return Reading(mmol, parts[1].toIntOrNull(), Instant.ofEpochMilli(measured), sensorEnds)
     }
 
     private fun read(key: String): String? {

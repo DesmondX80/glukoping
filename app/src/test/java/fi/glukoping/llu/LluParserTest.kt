@@ -46,6 +46,25 @@ class LluParserTest {
         assertEquals(5.0, r.mmol, 0.0001)
     }
 
+    private fun withSensor(sensor: String) = Json.parseToJsonElement(
+        """{"status":0,"data":[{"glucoseMeasurement":{"FactoryTimestamp":"1/2/2026 1:00:00 PM","Value":5.0,"GlucoseUnits":0},"sensor":$sensor}]}""",
+    )
+
+    @Test
+    fun sensorEndIsActivationPlusLifetime() {
+        val r = LluParser.parseConnections(withSensor("""{"sn":"X","a":1700000000,"w":60,"pt":4}"""))
+        assertEquals(Instant.ofEpochSecond(1700000000).plus(LluParser.SENSOR_LIFETIME), r.sensorEndsAt)
+        assertEquals(java.time.Duration.ofDays(14), LluParser.SENSOR_LIFETIME)
+    }
+
+    @Test
+    fun missingOrInvalidSensorIsNull() {
+        assertNull(LluParser.parseConnections(measurement(""""FactoryTimestamp":"1/2/2026 1:00:00 PM","Value":5.0""")).sensorEndsAt)
+        assertNull(LluParser.parseConnections(withSensor("""{"a":0}""")).sensorEndsAt)
+        assertNull(LluParser.parseConnections(withSensor("""{"a":"1700000000"}""")).sensorEndsAt)
+        assertNull(LluParser.parseConnections(withSensor("null")).sensorEndsAt)
+    }
+
     private fun versionRejected(body: String): LluException.VersionRejected = try {
         LluParser.checkStatus(Json.parseToJsonElement(body) as kotlinx.serialization.json.JsonObject, isLogin = true)
         throw AssertionError("ei heittänyt")

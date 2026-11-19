@@ -90,4 +90,37 @@ class WidgetTextTest {
         val c = WidgetText.render(reading(mmol = 12.0), null, measured, zone, fetching = true, rangeColor = true)
         assertEquals(WidgetContent("12,0 →", "Haetaan…", fresh = true, level = GlucoseLevel.HIGH), c)
     }
+
+    private val sensorEnd = measured.plusSeconds(30 * 60)
+    private fun sensorReading() = Reading(6.4, 3, measured, sensorEnd)
+
+    @Test
+    fun sensorNotEndedShowsNormalDetail() {
+        val c = WidgetText.render(sensorReading(), null, sensorEnd.minusSeconds(1), zone)
+        assertEquals(WidgetContent("6,4", "Ei tuore · klo 14.59", fresh = false), c)
+    }
+
+    @Test
+    fun endedSensorReplacesDetail() {
+        val c = WidgetText.render(sensorReading(), null, sensorEnd, zone)
+        assertEquals(WidgetContent("6,4", "Vaihda sensori · klo 14.59", fresh = false, sensorEnded = true), c)
+    }
+
+    @Test
+    fun endedSensorOverridesError() {
+        val c = WidgetText.render(sensorReading(), "Ei verkkoyhteyttä", sensorEnd.plusSeconds(60), zone)
+        assertEquals("Vaihda sensori · klo 14.59", c.detail)
+        assertEquals(true, c.sensorEnded)
+    }
+
+    @Test
+    fun fetchingHidesSensorNotice() {
+        val c = WidgetText.render(sensorReading(), null, sensorEnd, zone, fetching = true)
+        assertEquals(WidgetContent("6,4", "Haetaan…", fresh = false), c)
+    }
+
+    @Test
+    fun unknownSensorEndNeverEnds() {
+        assertEquals(false, WidgetText.render(reading(), null, measured.plusSeconds(86400L * 30), zone).sensorEnded)
+    }
 }

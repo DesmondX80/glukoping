@@ -164,6 +164,12 @@ widget-valikosta. Kun widget on lisätty, Widget-kortissa lukee vihreällä
   on alle 4,0 tai yli 15,0 mmol/l. Väri määräytyy näytetystä (pyöristetystä)
   arvosta. Vanha arvo on aina himmennetty, eikä sitä väritetä. Väri ei ole
   hälytys: siitä ei tule ääntä eikä ilmoitusta.
+- Kun sensori on päättynyt, alarivillä lukee oranssilla
+  `Vaihda sensori · klo 14.59` (kellonaika on viimeisimmän lukeman). Päättymisaika
+  lasketaan LibreLinkUpin ilmoittamasta aktivointiajasta: 14 vuorokautta
+  (Libre 3). Teksti korvaa myös virheilmoituksen ja häviää, kun uusi sensori
+  näkyy LibreLinkUpissa. Sama teksti näkyy pika-asetusruudussa. Tästäkään ei
+  tule ääntä eikä ilmoitusta.
 - Uusin lukema (yksi arvo) tallennetaan salattuna puhelimeen, jotta widget
   voidaan piirtää uudelleen. Se poistetaan, kun viimeinen widget poistetaan.
 - Tummassa teemassa widgetin tausta on tumma turkoosi (`#001918`). Vaaleassa

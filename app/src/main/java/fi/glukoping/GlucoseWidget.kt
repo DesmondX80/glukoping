@@ -36,7 +36,9 @@ class GlucoseWidget : AppWidgetProvider() {
             context.app.credentials.lastReading = null
             context.app.settings.widgetError = null
         }
-        context.getSystemService(AlarmManager::class.java).cancel(staleIntent(context))
+        val alarms = context.getSystemService(AlarmManager::class.java)
+        alarms.cancel(staleIntent(context))
+        alarms.cancel(sensorIntent(context))
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -45,6 +47,8 @@ class GlucoseWidget : AppWidgetProvider() {
 
     companion object {
         private const val ACTION_REFRESH = "fi.glukoping.WIDGET_REFRESH"
+        private const val REQUEST_STALE = 0
+        private const val REQUEST_SENSOR = 1
 
         private fun ids(context: Context): IntArray =
             AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, GlucoseWidget::class.java))
@@ -57,6 +61,7 @@ class GlucoseWidget : AppWidgetProvider() {
             context.app.settings.widgetError = null
             refresh(context)
             scheduleStaleRefresh(context, reading)
+            scheduleSensorRefresh(context, reading)
         }
 
         fun showError(context: Context, reason: String) {
@@ -92,6 +97,11 @@ class GlucoseWidget : AppWidgetProvider() {
                         null -> if (content.fresh) R.color.widget_text else R.color.widget_text_dim
                     },
                 )
+                setColorStateList(
+                    R.id.widget_detail,
+                    "setTextColor",
+                    if (content.sensorEnded) R.color.widget_text_warning else R.color.widget_text_dim,
+                )
                 // Napautus hakee uuden lukeman (Hae nyt).
                 setOnClickPendingIntent(R.id.widget_root, FetchNowReceiver.pendingIntent(context))
             }
@@ -103,16 +113,33 @@ class GlucoseWidget : AppWidgetProvider() {
          * näytä tuoreelta seuraavaan hakuun asti. Epätarkka hälytys riittää.
          */
         private fun scheduleStaleRefresh(context: Context, reading: Reading) {
-            val at = reading.measuredAt.plus(NotificationText.FRESH_LIMIT).toEpochMilli()
-            if (at <= System.currentTimeMillis()) return
-            context.getSystemService(AlarmManager::class.java)
-                .setAndAllowWhileIdle(AlarmManager.RTC, at, staleIntent(context))
+            scheduleRefresh(context, reading.measuredAt.plus(NotificationText.FRESH_LIMIT), staleIntent(context))
         }
 
-        private fun staleIntent(context: Context): PendingIntent =
+        /**
+         * Piirtää widgetin uudelleen sensorin päättyessä, jotta vaihtokehotus
+         * näkyy heti eikä vasta seuraavan haun jälkeen.
+         */
+        private fun scheduleSensorRefresh(context: Context, reading: Reading) {
+            val alarms = context.getSystemService(AlarmManager::class.java)
+            val end = reading.sensorEndsAt ?: return alarms.cancel(sensorIntent(context))
+            scheduleRefresh(context, end, sensorIntent(context))
+        }
+
+        private fun scheduleRefresh(context: Context, at: Instant, intent: PendingIntent) {
+            if (at.toEpochMilli() <= System.currentTimeMillis()) return
+            context.getSystemService(AlarmManager::class.java)
+                .setAndAllowWhileIdle(AlarmManager.RTC, at.toEpochMilli(), intent)
+        }
+
+        private fun staleIntent(context: Context): PendingIntent = refreshIntent(context, REQUEST_STALE)
+
+        private fun sensorIntent(context: Context): PendingIntent = refreshIntent(context, REQUEST_SENSOR)
+
+        private fun refreshIntent(context: Context, requestCode: Int): PendingIntent =
             PendingIntent.getBroadcast(
                 context,
-                0,
+                requestCode,
                 Intent(context, GlucoseWidget::class.java).setAction(ACTION_REFRESH),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
