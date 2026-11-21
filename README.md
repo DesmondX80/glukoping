@@ -165,10 +165,12 @@ widget-valikosta. Kun widget on lisätty, Widget-kortissa lukee vihreällä
   arvosta. Vanha arvo on aina himmennetty, eikä sitä väritetä. Väri ei ole
   hälytys: siitä ei tule ääntä eikä ilmoitusta.
 - Kun sensori on päättynyt, alarivillä lukee oranssilla
-  `Vaihda sensori · klo 14.59` (kellonaika on viimeisimmän lukeman). Päättymisaika
-  lasketaan LibreLinkUpin ilmoittamasta aktivointiajasta: 14 vuorokautta
-  (Libre 3). Teksti korvaa myös virheilmoituksen ja häviää, kun uusi sensori
-  näkyy LibreLinkUpissa. Sama teksti näkyy pika-asetusruudussa. Tästäkään ei
+  `Vaihda sensori · klo 14.59` (kellonaika on viimeisimmän lukeman). Teksti
+  näkyy vasta, kun sensori on oikeasti lakannut lähettämästä arvoja: LibreLinkUpin
+  ilmoittamasta aktivointiajasta on kulunut vähintään 14 vuorokautta, haku
+  onnistuu, mutta uusin lukema ei ole enää tuore. Toimiva sensori (esim. 15 vrk
+  kestävä Libre 3 Plus) ei siis saa kehotusta etuajassa. Hakuvirheen aikana
+  näkyy virhe, ja teksti häviää, kun uusi sensori näkyy LibreLinkUpissa. Sama teksti näkyy pika-asetusruudussa. Tästäkään ei
   tule ääntä eikä ilmoitusta.
 - Uusin lukema (yksi arvo) tallennetaan salattuna puhelimeen, jotta widget
   voidaan piirtää uudelleen. Se poistetaan, kun viimeinen widget poistetaan.

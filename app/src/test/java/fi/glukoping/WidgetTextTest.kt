@@ -107,10 +107,26 @@ class WidgetTextTest {
     }
 
     @Test
-    fun endedSensorOverridesError() {
+    fun errorHidesSensorNotice() {
         val c = WidgetText.render(sensorReading(), "Ei verkkoyhteyttä", sensorEnd.plusSeconds(60), zone)
-        assertEquals("Vaihda sensori · klo 14.59", c.detail)
-        assertEquals(true, c.sensorEnded)
+        assertEquals("Ei verkkoyhteyttä · klo 14.59", c.detail)
+        assertEquals(false, c.sensorEnded)
+    }
+
+    @Test
+    fun workingSensorPastLifetimeIsNotEnded() {
+        // Sensori lähettää yhä arvoja laskennallisen päättymisajan jälkeen (esim. Libre 3 Plus).
+        val fresh = Reading(6.4, 3, sensorEnd.plusSeconds(3600), sensorEnd)
+        val c = WidgetText.render(fresh, null, sensorEnd.plusSeconds(3660), zone)
+        assertEquals(WidgetContent("6,4 →", "Mitattu 16.29", fresh = true), c)
+    }
+
+    @Test
+    fun sensorEndsWhenReadingsStopAfterLifetime() {
+        val last = Reading(6.4, 3, sensorEnd.plusSeconds(3600), sensorEnd)
+        val now = last.measuredAt.plus(NotificationText.FRESH_LIMIT)
+        val c = WidgetText.render(last, null, now, zone)
+        assertEquals(WidgetContent("6,4", "Vaihda sensori · klo 16.29", fresh = false, sensorEnded = true), c)
     }
 
     @Test

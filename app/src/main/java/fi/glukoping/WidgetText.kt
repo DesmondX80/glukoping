@@ -27,9 +27,17 @@ object WidgetText {
     const val FETCHING = "Haetaan…"
     const val SENSOR_ENDED = "Vaihda sensori"
 
-    /** Onko lukeman sensori päättynyt hetkellä [now]. */
-    fun sensorEnded(reading: Reading?, now: Instant): Boolean =
-        reading?.sensorEndsAt?.let { !now.isBefore(it) } == true
+    /**
+     * Onko lukeman sensori oikeasti päättynyt hetkellä [now]. Laskennallinen
+     * päättymisaika (aktivointi + 14 vrk) ei yksin riitä, koska sensori voi
+     * toimia pidempään (esim. Libre 3 Plus 15 vrk). Siksi lisäksi vaaditaan,
+     * että haku onnistui ([error] on null) mutta lukema ei ole tuore, eli
+     * sensori on lakannut lähettämästä arvoja.
+     */
+    fun sensorEnded(reading: Reading?, error: String?, now: Instant): Boolean =
+        reading != null && error == null &&
+            reading.sensorEndsAt?.let { !now.isBefore(it) } == true &&
+            !NotificationText.isFresh(reading, now)
 
     /**
      * Värirajat (mmol/l): alle [LOW] punainen, [LOW]–[HIGH] (ei mukaan) vihreä,
@@ -55,7 +63,7 @@ object WidgetText {
      * [fetching] = käsin pyydetty haku on käynnissä: arvo ja sen tuoreus
      * pysyvät ennallaan, mutta alarivi kertoo haun olevan kesken.
      * [rangeColor] = arvon väritys käytössä (AppSettings.widgetRangeColor).
-     * Päättynyt sensori korvaa alarivin tilatekstin (myös virheen) tekstillä
+     * Päättynyt sensori ([sensorEnded]) korvaa alarivin tilatekstin tekstillä
      * [SENSOR_ENDED]; mittausaika jää näkyviin.
      */
     fun render(
@@ -70,7 +78,7 @@ object WidgetText {
         if (rangeColor && content.fresh && reading != null) {
             content = content.copy(level = level(reading.mmol))
         }
-        if (reading != null && sensorEnded(reading, now)) {
+        if (reading != null && sensorEnded(reading, error, now)) {
             val time = Format.time(reading.measuredAt, zone)
             content = content.copy(detail = "$SENSOR_ENDED · klo $time", sensorEnded = true)
         }
